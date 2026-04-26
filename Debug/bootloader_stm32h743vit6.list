@@ -1,0 +1,4197 @@
+
+bootloader_stm32h743vit6.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000298  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00001704  08000298  08000298  00001298  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000010  0800199c  0800199c  0000299c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .init_array   00000004  080019ac  080019ac  000029ac  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .fini_array   00000004  080019b0  080019b0  000029b0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .data         00000010  24000000  080019b4  00003000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .bss          0000003c  24000010  080019c4  00003010  2**2
+                  ALLOC
+  7 ._user_heap_stack 00000604  2400004c  080019c4  0000304c  2**0
+                  ALLOC
+  8 .ARM.attributes 0000002e  00000000  00000000  00003010  2**0
+                  CONTENTS, READONLY
+  9 .debug_info   000066e7  00000000  00000000  0000303e  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 10 .debug_abbrev 0000134a  00000000  00000000  00009725  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 11 .debug_aranges 00000638  00000000  00000000  0000aa70  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 12 .debug_rnglists 00000499  00000000  00000000  0000b0a8  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_macro  000347e7  00000000  00000000  0000b541  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_line   000072d7  00000000  00000000  0003fd28  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_str    0014ed28  00000000  00000000  00046fff  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .comment      00000043  00000000  00000000  00195d27  2**0
+                  CONTENTS, READONLY
+ 17 .debug_frame  000017e0  00000000  00000000  00195d6c  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_line_str 00000057  00000000  00000000  0019754c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000298 <__do_global_dtors_aux>:
+ 8000298:	b510      	push	{r4, lr}
+ 800029a:	4c05      	ldr	r4, [pc, #20]	@ (80002b0 <__do_global_dtors_aux+0x18>)
+ 800029c:	7823      	ldrb	r3, [r4, #0]
+ 800029e:	b933      	cbnz	r3, 80002ae <__do_global_dtors_aux+0x16>
+ 80002a0:	4b04      	ldr	r3, [pc, #16]	@ (80002b4 <__do_global_dtors_aux+0x1c>)
+ 80002a2:	b113      	cbz	r3, 80002aa <__do_global_dtors_aux+0x12>
+ 80002a4:	4804      	ldr	r0, [pc, #16]	@ (80002b8 <__do_global_dtors_aux+0x20>)
+ 80002a6:	f3af 8000 	nop.w
+ 80002aa:	2301      	movs	r3, #1
+ 80002ac:	7023      	strb	r3, [r4, #0]
+ 80002ae:	bd10      	pop	{r4, pc}
+ 80002b0:	24000010 	.word	0x24000010
+ 80002b4:	00000000 	.word	0x00000000
+ 80002b8:	08001984 	.word	0x08001984
+
+080002bc <frame_dummy>:
+ 80002bc:	b508      	push	{r3, lr}
+ 80002be:	4b03      	ldr	r3, [pc, #12]	@ (80002cc <frame_dummy+0x10>)
+ 80002c0:	b11b      	cbz	r3, 80002ca <frame_dummy+0xe>
+ 80002c2:	4903      	ldr	r1, [pc, #12]	@ (80002d0 <frame_dummy+0x14>)
+ 80002c4:	4803      	ldr	r0, [pc, #12]	@ (80002d4 <frame_dummy+0x18>)
+ 80002c6:	f3af 8000 	nop.w
+ 80002ca:	bd08      	pop	{r3, pc}
+ 80002cc:	00000000 	.word	0x00000000
+ 80002d0:	24000014 	.word	0x24000014
+ 80002d4:	08001984 	.word	0x08001984
+
+080002d8 <bootloader_read_word>:
+
+static void bootloader_system_reset(void);
+static void bootloader_rollback_version(void);
+
+static uint32_t bootloader_read_word(uint32_t address)
+{
+ 80002d8:	b480      	push	{r7}
+ 80002da:	b083      	sub	sp, #12
+ 80002dc:	af00      	add	r7, sp, #0
+ 80002de:	6078      	str	r0, [r7, #4]
+  return *(volatile uint32_t *)address;
+ 80002e0:	687b      	ldr	r3, [r7, #4]
+ 80002e2:	681b      	ldr	r3, [r3, #0]
+}
+ 80002e4:	4618      	mov	r0, r3
+ 80002e6:	370c      	adds	r7, #12
+ 80002e8:	46bd      	mov	sp, r7
+ 80002ea:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80002ee:	4770      	bx	lr
+
+080002f0 <bootloader_compute_crc32>:
+
+static uint32_t bootloader_compute_crc32(uint32_t address, uint32_t length)
+{
+ 80002f0:	b480      	push	{r7}
+ 80002f2:	b087      	sub	sp, #28
+ 80002f4:	af00      	add	r7, sp, #0
+ 80002f6:	6078      	str	r0, [r7, #4]
+ 80002f8:	6039      	str	r1, [r7, #0]
+  const uint8_t *data = (const uint8_t *)address;
+ 80002fa:	687b      	ldr	r3, [r7, #4]
+ 80002fc:	617b      	str	r3, [r7, #20]
+  uint32_t crc = 0xFFFFFFFFU;
+ 80002fe:	f04f 33ff 	mov.w	r3, #4294967295	@ 0xffffffff
+ 8000302:	613b      	str	r3, [r7, #16]
+
+  while (length-- != 0U)
+ 8000304:	e01c      	b.n	8000340 <bootloader_compute_crc32+0x50>
+  {
+    crc ^= (uint32_t)(*data++);
+ 8000306:	697b      	ldr	r3, [r7, #20]
+ 8000308:	1c5a      	adds	r2, r3, #1
+ 800030a:	617a      	str	r2, [r7, #20]
+ 800030c:	781b      	ldrb	r3, [r3, #0]
+ 800030e:	461a      	mov	r2, r3
+ 8000310:	693b      	ldr	r3, [r7, #16]
+ 8000312:	4053      	eors	r3, r2
+ 8000314:	613b      	str	r3, [r7, #16]
+
+    for (uint32_t bit = 0U; bit < 8U; bit++)
+ 8000316:	2300      	movs	r3, #0
+ 8000318:	60fb      	str	r3, [r7, #12]
+ 800031a:	e00e      	b.n	800033a <bootloader_compute_crc32+0x4a>
+    {
+      uint32_t mask = (uint32_t)-(int32_t)(crc & 1U);
+ 800031c:	693b      	ldr	r3, [r7, #16]
+ 800031e:	f003 0301 	and.w	r3, r3, #1
+ 8000322:	425b      	negs	r3, r3
+ 8000324:	60bb      	str	r3, [r7, #8]
+      crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+ 8000326:	693b      	ldr	r3, [r7, #16]
+ 8000328:	085a      	lsrs	r2, r3, #1
+ 800032a:	68b9      	ldr	r1, [r7, #8]
+ 800032c:	4b0b      	ldr	r3, [pc, #44]	@ (800035c <bootloader_compute_crc32+0x6c>)
+ 800032e:	400b      	ands	r3, r1
+ 8000330:	4053      	eors	r3, r2
+ 8000332:	613b      	str	r3, [r7, #16]
+    for (uint32_t bit = 0U; bit < 8U; bit++)
+ 8000334:	68fb      	ldr	r3, [r7, #12]
+ 8000336:	3301      	adds	r3, #1
+ 8000338:	60fb      	str	r3, [r7, #12]
+ 800033a:	68fb      	ldr	r3, [r7, #12]
+ 800033c:	2b07      	cmp	r3, #7
+ 800033e:	d9ed      	bls.n	800031c <bootloader_compute_crc32+0x2c>
+  while (length-- != 0U)
+ 8000340:	683b      	ldr	r3, [r7, #0]
+ 8000342:	1e5a      	subs	r2, r3, #1
+ 8000344:	603a      	str	r2, [r7, #0]
+ 8000346:	2b00      	cmp	r3, #0
+ 8000348:	d1dd      	bne.n	8000306 <bootloader_compute_crc32+0x16>
+    }
+  }
+
+  return ~crc;
+ 800034a:	693b      	ldr	r3, [r7, #16]
+ 800034c:	43db      	mvns	r3, r3
+}
+ 800034e:	4618      	mov	r0, r3
+ 8000350:	371c      	adds	r7, #28
+ 8000352:	46bd      	mov	sp, r7
+ 8000354:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000358:	4770      	bx	lr
+ 800035a:	bf00      	nop
+ 800035c:	edb88320 	.word	0xedb88320
+
+08000360 <bootloader_get_flash_bank>:
+
+static uint32_t bootloader_get_flash_bank(uint32_t address)
+{
+ 8000360:	b480      	push	{r7}
+ 8000362:	b083      	sub	sp, #12
+ 8000364:	af00      	add	r7, sp, #0
+ 8000366:	6078      	str	r0, [r7, #4]
+  return (address < BOOT_APPLICATION_BASE) ? FLASH_BANK_1 : FLASH_BANK_2;
+ 8000368:	687b      	ldr	r3, [r7, #4]
+ 800036a:	f1b3 6f01 	cmp.w	r3, #135266304	@ 0x8100000
+ 800036e:	d201      	bcs.n	8000374 <bootloader_get_flash_bank+0x14>
+ 8000370:	2301      	movs	r3, #1
+ 8000372:	e000      	b.n	8000376 <bootloader_get_flash_bank+0x16>
+ 8000374:	2302      	movs	r3, #2
+}
+ 8000376:	4618      	mov	r0, r3
+ 8000378:	370c      	adds	r7, #12
+ 800037a:	46bd      	mov	sp, r7
+ 800037c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000380:	4770      	bx	lr
+
+08000382 <bootloader_get_flash_sector>:
+
+static uint32_t bootloader_get_flash_sector(uint32_t address)
+{
+ 8000382:	b480      	push	{r7}
+ 8000384:	b083      	sub	sp, #12
+ 8000386:	af00      	add	r7, sp, #0
+ 8000388:	6078      	str	r0, [r7, #4]
+  return (address - BOOTLOADER_FLASH_BASE) / BOOT_FLASH_SECTOR_SIZE;
+ 800038a:	687b      	ldr	r3, [r7, #4]
+ 800038c:	f103 4378 	add.w	r3, r3, #4160749568	@ 0xf8000000
+ 8000390:	0b9b      	lsrs	r3, r3, #14
+}
+ 8000392:	4618      	mov	r0, r3
+ 8000394:	370c      	adds	r7, #12
+ 8000396:	46bd      	mov	sp, r7
+ 8000398:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800039c:	4770      	bx	lr
+	...
+
+080003a0 <bootloader_is_application_image_valid>:
+
+static uint8_t bootloader_is_application_image_valid(uint32_t app_base)
+{
+ 80003a0:	b580      	push	{r7, lr}
+ 80003a2:	b084      	sub	sp, #16
+ 80003a4:	af00      	add	r7, sp, #0
+ 80003a6:	6078      	str	r0, [r7, #4]
+  uint32_t app_stack = bootloader_read_word(app_base);
+ 80003a8:	6878      	ldr	r0, [r7, #4]
+ 80003aa:	f7ff ff95 	bl	80002d8 <bootloader_read_word>
+ 80003ae:	60f8      	str	r0, [r7, #12]
+  uint32_t app_reset = bootloader_read_word(app_base + 4U);
+ 80003b0:	687b      	ldr	r3, [r7, #4]
+ 80003b2:	3304      	adds	r3, #4
+ 80003b4:	4618      	mov	r0, r3
+ 80003b6:	f7ff ff8f 	bl	80002d8 <bootloader_read_word>
+ 80003ba:	60b8      	str	r0, [r7, #8]
+
+  if ((app_stack < BOOT_APP_STACK_BASE) || (app_stack > BOOT_APP_STACK_LIMIT))
+ 80003bc:	68fb      	ldr	r3, [r7, #12]
+ 80003be:	f1b3 5f10 	cmp.w	r3, #603979776	@ 0x24000000
+ 80003c2:	d303      	bcc.n	80003cc <bootloader_is_application_image_valid+0x2c>
+ 80003c4:	68fb      	ldr	r3, [r7, #12]
+ 80003c6:	4a12      	ldr	r2, [pc, #72]	@ (8000410 <bootloader_is_application_image_valid+0x70>)
+ 80003c8:	4293      	cmp	r3, r2
+ 80003ca:	d901      	bls.n	80003d0 <bootloader_is_application_image_valid+0x30>
+  {
+    return 0U;
+ 80003cc:	2300      	movs	r3, #0
+ 80003ce:	e01a      	b.n	8000406 <bootloader_is_application_image_valid+0x66>
+  }
+
+  if ((app_stack & 0x7U) != 0U)
+ 80003d0:	68fb      	ldr	r3, [r7, #12]
+ 80003d2:	f003 0307 	and.w	r3, r3, #7
+ 80003d6:	2b00      	cmp	r3, #0
+ 80003d8:	d001      	beq.n	80003de <bootloader_is_application_image_valid+0x3e>
+  {
+    return 0U;
+ 80003da:	2300      	movs	r3, #0
+ 80003dc:	e013      	b.n	8000406 <bootloader_is_application_image_valid+0x66>
+  }
+
+  if ((app_reset & 0x1U) == 0U)
+ 80003de:	68bb      	ldr	r3, [r7, #8]
+ 80003e0:	f003 0301 	and.w	r3, r3, #1
+ 80003e4:	2b00      	cmp	r3, #0
+ 80003e6:	d101      	bne.n	80003ec <bootloader_is_application_image_valid+0x4c>
+  {
+    return 0U;
+ 80003e8:	2300      	movs	r3, #0
+ 80003ea:	e00c      	b.n	8000406 <bootloader_is_application_image_valid+0x66>
+  }
+
+  if ((app_reset < app_base) || (app_reset >= (app_base + BOOT_APPLICATION_SIZE)))
+ 80003ec:	68ba      	ldr	r2, [r7, #8]
+ 80003ee:	687b      	ldr	r3, [r7, #4]
+ 80003f0:	429a      	cmp	r2, r3
+ 80003f2:	d305      	bcc.n	8000400 <bootloader_is_application_image_valid+0x60>
+ 80003f4:	687b      	ldr	r3, [r7, #4]
+ 80003f6:	f503 2360 	add.w	r3, r3, #917504	@ 0xe0000
+ 80003fa:	68ba      	ldr	r2, [r7, #8]
+ 80003fc:	429a      	cmp	r2, r3
+ 80003fe:	d301      	bcc.n	8000404 <bootloader_is_application_image_valid+0x64>
+  {
+    return 0U;
+ 8000400:	2300      	movs	r3, #0
+ 8000402:	e000      	b.n	8000406 <bootloader_is_application_image_valid+0x66>
+  }
+
+  return 1U;
+ 8000404:	2301      	movs	r3, #1
+}
+ 8000406:	4618      	mov	r0, r3
+ 8000408:	3710      	adds	r7, #16
+ 800040a:	46bd      	mov	sp, r7
+ 800040c:	bd80      	pop	{r7, pc}
+ 800040e:	bf00      	nop
+ 8000410:	24080000 	.word	0x24080000
+
+08000414 <bootloader_is_staging_image_ready>:
+
+static uint8_t bootloader_is_staging_image_ready(uint32_t *image_size,
+                                                 uint32_t *image_crc32)
+{
+ 8000414:	b580      	push	{r7, lr}
+ 8000416:	b084      	sub	sp, #16
+ 8000418:	af00      	add	r7, sp, #0
+ 800041a:	6078      	str	r0, [r7, #4]
+ 800041c:	6039      	str	r1, [r7, #0]
+  const boot_metadata_t *metadata = (const boot_metadata_t *)BOOT_METADATA_BASE;
+ 800041e:	4b22      	ldr	r3, [pc, #136]	@ (80004a8 <bootloader_is_staging_image_ready+0x94>)
+ 8000420:	60fb      	str	r3, [r7, #12]
+
+  if (metadata->magic != BOOT_META_MAGIC)
+ 8000422:	68fb      	ldr	r3, [r7, #12]
+ 8000424:	681b      	ldr	r3, [r3, #0]
+ 8000426:	4a21      	ldr	r2, [pc, #132]	@ (80004ac <bootloader_is_staging_image_ready+0x98>)
+ 8000428:	4293      	cmp	r3, r2
+ 800042a:	d001      	beq.n	8000430 <bootloader_is_staging_image_ready+0x1c>
+  {
+    return 0U;
+ 800042c:	2300      	movs	r3, #0
+ 800042e:	e037      	b.n	80004a0 <bootloader_is_staging_image_ready+0x8c>
+  }
+
+  if ((metadata->image_size == 0U) ||
+ 8000430:	68fb      	ldr	r3, [r7, #12]
+ 8000432:	685b      	ldr	r3, [r3, #4]
+ 8000434:	2b00      	cmp	r3, #0
+ 8000436:	d009      	beq.n	800044c <bootloader_is_staging_image_ready+0x38>
+      (metadata->image_size > BOOT_APPLICATION_SIZE) ||
+ 8000438:	68fb      	ldr	r3, [r7, #12]
+ 800043a:	685b      	ldr	r3, [r3, #4]
+  if ((metadata->image_size == 0U) ||
+ 800043c:	f5b3 2f60 	cmp.w	r3, #917504	@ 0xe0000
+ 8000440:	d804      	bhi.n	800044c <bootloader_is_staging_image_ready+0x38>
+      (metadata->image_size > BOOT_STAGING_SIZE))
+ 8000442:	68fb      	ldr	r3, [r7, #12]
+ 8000444:	685b      	ldr	r3, [r3, #4]
+      (metadata->image_size > BOOT_APPLICATION_SIZE) ||
+ 8000446:	f5b3 2f60 	cmp.w	r3, #917504	@ 0xe0000
+ 800044a:	d901      	bls.n	8000450 <bootloader_is_staging_image_ready+0x3c>
+  {
+    return 0U;
+ 800044c:	2300      	movs	r3, #0
+ 800044e:	e027      	b.n	80004a0 <bootloader_is_staging_image_ready+0x8c>
+  }
+
+  if (!bootloader_is_application_image_valid(BOOT_STAGING_BASE))
+ 8000450:	4817      	ldr	r0, [pc, #92]	@ (80004b0 <bootloader_is_staging_image_ready+0x9c>)
+ 8000452:	f7ff ffa5 	bl	80003a0 <bootloader_is_application_image_valid>
+ 8000456:	4603      	mov	r3, r0
+ 8000458:	2b00      	cmp	r3, #0
+ 800045a:	d101      	bne.n	8000460 <bootloader_is_staging_image_ready+0x4c>
+  {
+    return 0U;
+ 800045c:	2300      	movs	r3, #0
+ 800045e:	e01f      	b.n	80004a0 <bootloader_is_staging_image_ready+0x8c>
+  }
+
+  if ((metadata->image_crc32 != 0U) &&
+ 8000460:	68fb      	ldr	r3, [r7, #12]
+ 8000462:	689b      	ldr	r3, [r3, #8]
+ 8000464:	2b00      	cmp	r3, #0
+ 8000466:	d00c      	beq.n	8000482 <bootloader_is_staging_image_ready+0x6e>
+      (bootloader_compute_crc32(BOOT_STAGING_BASE, metadata->image_size) != metadata->image_crc32))
+ 8000468:	68fb      	ldr	r3, [r7, #12]
+ 800046a:	685b      	ldr	r3, [r3, #4]
+ 800046c:	4619      	mov	r1, r3
+ 800046e:	4810      	ldr	r0, [pc, #64]	@ (80004b0 <bootloader_is_staging_image_ready+0x9c>)
+ 8000470:	f7ff ff3e 	bl	80002f0 <bootloader_compute_crc32>
+ 8000474:	4602      	mov	r2, r0
+ 8000476:	68fb      	ldr	r3, [r7, #12]
+ 8000478:	689b      	ldr	r3, [r3, #8]
+  if ((metadata->image_crc32 != 0U) &&
+ 800047a:	429a      	cmp	r2, r3
+ 800047c:	d001      	beq.n	8000482 <bootloader_is_staging_image_ready+0x6e>
+  {
+    return 0U;
+ 800047e:	2300      	movs	r3, #0
+ 8000480:	e00e      	b.n	80004a0 <bootloader_is_staging_image_ready+0x8c>
+  }
+
+  if (image_size != NULL)
+ 8000482:	687b      	ldr	r3, [r7, #4]
+ 8000484:	2b00      	cmp	r3, #0
+ 8000486:	d003      	beq.n	8000490 <bootloader_is_staging_image_ready+0x7c>
+  {
+    *image_size = metadata->image_size;
+ 8000488:	68fb      	ldr	r3, [r7, #12]
+ 800048a:	685a      	ldr	r2, [r3, #4]
+ 800048c:	687b      	ldr	r3, [r7, #4]
+ 800048e:	601a      	str	r2, [r3, #0]
+  }
+
+  if (image_crc32 != NULL)
+ 8000490:	683b      	ldr	r3, [r7, #0]
+ 8000492:	2b00      	cmp	r3, #0
+ 8000494:	d003      	beq.n	800049e <bootloader_is_staging_image_ready+0x8a>
+  {
+    *image_crc32 = metadata->image_crc32;
+ 8000496:	68fb      	ldr	r3, [r7, #12]
+ 8000498:	689a      	ldr	r2, [r3, #8]
+ 800049a:	683b      	ldr	r3, [r7, #0]
+ 800049c:	601a      	str	r2, [r3, #0]
+  }
+
+  return 1U;
+ 800049e:	2301      	movs	r3, #1
+}
+ 80004a0:	4618      	mov	r0, r3
+ 80004a2:	3710      	adds	r7, #16
+ 80004a4:	46bd      	mov	sp, r7
+ 80004a6:	bd80      	pop	{r7, pc}
+ 80004a8:	081e0000 	.word	0x081e0000
+ 80004ac:	4f544142 	.word	0x4f544142
+ 80004b0:	08020000 	.word	0x08020000
+
+080004b4 <bootloader_erase_flash_region>:
+
+static uint8_t bootloader_erase_flash_region(uint32_t address, uint32_t length)
+{
+ 80004b4:	b580      	push	{r7, lr}
+ 80004b6:	b08a      	sub	sp, #40	@ 0x28
+ 80004b8:	af00      	add	r7, sp, #0
+ 80004ba:	6078      	str	r0, [r7, #4]
+ 80004bc:	6039      	str	r1, [r7, #0]
+  FLASH_EraseInitTypeDef erase = {0};
+ 80004be:	f107 030c 	add.w	r3, r7, #12
+ 80004c2:	2200      	movs	r2, #0
+ 80004c4:	601a      	str	r2, [r3, #0]
+ 80004c6:	605a      	str	r2, [r3, #4]
+ 80004c8:	609a      	str	r2, [r3, #8]
+ 80004ca:	60da      	str	r2, [r3, #12]
+ 80004cc:	611a      	str	r2, [r3, #16]
+  uint32_t sector_error = 0U;
+ 80004ce:	2300      	movs	r3, #0
+ 80004d0:	60bb      	str	r3, [r7, #8]
+  uint32_t start_sector;
+  uint32_t end_sector;
+
+  if (length == 0U)
+ 80004d2:	683b      	ldr	r3, [r7, #0]
+ 80004d4:	2b00      	cmp	r3, #0
+ 80004d6:	d101      	bne.n	80004dc <bootloader_erase_flash_region+0x28>
+  {
+    return 1U;
+ 80004d8:	2301      	movs	r3, #1
+ 80004da:	e029      	b.n	8000530 <bootloader_erase_flash_region+0x7c>
+  }
+
+  start_sector = bootloader_get_flash_sector(address);
+ 80004dc:	6878      	ldr	r0, [r7, #4]
+ 80004de:	f7ff ff50 	bl	8000382 <bootloader_get_flash_sector>
+ 80004e2:	6278      	str	r0, [r7, #36]	@ 0x24
+  end_sector = bootloader_get_flash_sector(address + length - 1U);
+ 80004e4:	687a      	ldr	r2, [r7, #4]
+ 80004e6:	683b      	ldr	r3, [r7, #0]
+ 80004e8:	4413      	add	r3, r2
+ 80004ea:	3b01      	subs	r3, #1
+ 80004ec:	4618      	mov	r0, r3
+ 80004ee:	f7ff ff48 	bl	8000382 <bootloader_get_flash_sector>
+ 80004f2:	6238      	str	r0, [r7, #32]
+
+  erase.TypeErase = FLASH_TYPEERASE_SECTORS;
+ 80004f4:	2300      	movs	r3, #0
+ 80004f6:	60fb      	str	r3, [r7, #12]
+  erase.Banks = bootloader_get_flash_bank(address);
+ 80004f8:	6878      	ldr	r0, [r7, #4]
+ 80004fa:	f7ff ff31 	bl	8000360 <bootloader_get_flash_bank>
+ 80004fe:	4603      	mov	r3, r0
+ 8000500:	613b      	str	r3, [r7, #16]
+  erase.Sector = start_sector;
+ 8000502:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8000504:	617b      	str	r3, [r7, #20]
+  erase.NbSectors = (end_sector - start_sector) + 1U;
+ 8000506:	6a3a      	ldr	r2, [r7, #32]
+ 8000508:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 800050a:	1ad3      	subs	r3, r2, r3
+ 800050c:	3301      	adds	r3, #1
+ 800050e:	61bb      	str	r3, [r7, #24]
+  erase.VoltageRange = BOOT_ERASE_VOLTAGE_RANGE;
+ 8000510:	2320      	movs	r3, #32
+ 8000512:	61fb      	str	r3, [r7, #28]
+
+  if (HAL_FLASHEx_Erase(&erase, &sector_error) != HAL_OK)
+ 8000514:	f107 0208 	add.w	r2, r7, #8
+ 8000518:	f107 030c 	add.w	r3, r7, #12
+ 800051c:	4611      	mov	r1, r2
+ 800051e:	4618      	mov	r0, r3
+ 8000520:	f000 fdee 	bl	8001100 <HAL_FLASHEx_Erase>
+ 8000524:	4603      	mov	r3, r0
+ 8000526:	2b00      	cmp	r3, #0
+ 8000528:	d001      	beq.n	800052e <bootloader_erase_flash_region+0x7a>
+  {
+    return 0U;
+ 800052a:	2300      	movs	r3, #0
+ 800052c:	e000      	b.n	8000530 <bootloader_erase_flash_region+0x7c>
+  }
+
+  return 1U;
+ 800052e:	2301      	movs	r3, #1
+}
+ 8000530:	4618      	mov	r0, r3
+ 8000532:	3728      	adds	r7, #40	@ 0x28
+ 8000534:	46bd      	mov	sp, r7
+ 8000536:	bd80      	pop	{r7, pc}
+
+08000538 <bootloader_program_flash_region>:
+
+static uint8_t bootloader_program_flash_region(uint32_t destination,
+                                               uint32_t source,
+                                               uint32_t length)
+{
+ 8000538:	b590      	push	{r4, r7, lr}
+ 800053a:	b097      	sub	sp, #92	@ 0x5c
+ 800053c:	af00      	add	r7, sp, #0
+ 800053e:	60f8      	str	r0, [r7, #12]
+ 8000540:	60b9      	str	r1, [r7, #8]
+ 8000542:	607a      	str	r2, [r7, #4]
+ 8000544:	f107 0358 	add.w	r3, r7, #88	@ 0x58
+ 8000548:	3b48      	subs	r3, #72	@ 0x48
+ 800054a:	331f      	adds	r3, #31
+ 800054c:	095b      	lsrs	r3, r3, #5
+ 800054e:	015c      	lsls	r4, r3, #5
+  uint8_t flashword[BOOT_FLASHWORD_SIZE] __attribute__((aligned(32)));
+  uint32_t remaining = length;
+ 8000550:	687b      	ldr	r3, [r7, #4]
+ 8000552:	657b      	str	r3, [r7, #84]	@ 0x54
+
+  while (remaining != 0U)
+ 8000554:	e034      	b.n	80005c0 <bootloader_program_flash_region+0x88>
+  {
+    uint32_t chunk = (remaining > BOOT_FLASHWORD_SIZE) ? BOOT_FLASHWORD_SIZE : remaining;
+ 8000556:	6d7b      	ldr	r3, [r7, #84]	@ 0x54
+ 8000558:	2b20      	cmp	r3, #32
+ 800055a:	bf28      	it	cs
+ 800055c:	2320      	movcs	r3, #32
+ 800055e:	64fb      	str	r3, [r7, #76]	@ 0x4c
+
+    memset(flashword, 0xFF, sizeof(flashword));
+ 8000560:	2220      	movs	r2, #32
+ 8000562:	21ff      	movs	r1, #255	@ 0xff
+ 8000564:	4620      	mov	r0, r4
+ 8000566:	f001 f9e1 	bl	800192c <memset>
+
+    for (uint32_t index = 0U; index < chunk; index++)
+ 800056a:	2300      	movs	r3, #0
+ 800056c:	653b      	str	r3, [r7, #80]	@ 0x50
+ 800056e:	e009      	b.n	8000584 <bootloader_program_flash_region+0x4c>
+    {
+      flashword[index] = *((const uint8_t *)source + index);
+ 8000570:	6d3a      	ldr	r2, [r7, #80]	@ 0x50
+ 8000572:	68bb      	ldr	r3, [r7, #8]
+ 8000574:	4413      	add	r3, r2
+ 8000576:	781a      	ldrb	r2, [r3, #0]
+ 8000578:	6d3b      	ldr	r3, [r7, #80]	@ 0x50
+ 800057a:	4423      	add	r3, r4
+ 800057c:	701a      	strb	r2, [r3, #0]
+    for (uint32_t index = 0U; index < chunk; index++)
+ 800057e:	6d3b      	ldr	r3, [r7, #80]	@ 0x50
+ 8000580:	3301      	adds	r3, #1
+ 8000582:	653b      	str	r3, [r7, #80]	@ 0x50
+ 8000584:	6d3a      	ldr	r2, [r7, #80]	@ 0x50
+ 8000586:	6cfb      	ldr	r3, [r7, #76]	@ 0x4c
+ 8000588:	429a      	cmp	r2, r3
+ 800058a:	d3f1      	bcc.n	8000570 <bootloader_program_flash_region+0x38>
+    }
+
+    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_FLASHWORD,
+ 800058c:	4623      	mov	r3, r4
+ 800058e:	461a      	mov	r2, r3
+ 8000590:	68f9      	ldr	r1, [r7, #12]
+ 8000592:	2001      	movs	r0, #1
+ 8000594:	f000 fc24 	bl	8000de0 <HAL_FLASH_Program>
+ 8000598:	4603      	mov	r3, r0
+ 800059a:	2b00      	cmp	r3, #0
+ 800059c:	d001      	beq.n	80005a2 <bootloader_program_flash_region+0x6a>
+                          destination,
+                          (uint32_t)flashword) != HAL_OK)
+    {
+      return 0U;
+ 800059e:	2300      	movs	r3, #0
+ 80005a0:	e012      	b.n	80005c8 <bootloader_program_flash_region+0x90>
+    }
+
+    destination += BOOT_FLASHWORD_SIZE;
+ 80005a2:	68fb      	ldr	r3, [r7, #12]
+ 80005a4:	3320      	adds	r3, #32
+ 80005a6:	60fb      	str	r3, [r7, #12]
+    source += BOOT_FLASHWORD_SIZE;
+ 80005a8:	68bb      	ldr	r3, [r7, #8]
+ 80005aa:	3320      	adds	r3, #32
+ 80005ac:	60bb      	str	r3, [r7, #8]
+
+    if (remaining > BOOT_FLASHWORD_SIZE)
+ 80005ae:	6d7b      	ldr	r3, [r7, #84]	@ 0x54
+ 80005b0:	2b20      	cmp	r3, #32
+ 80005b2:	d903      	bls.n	80005bc <bootloader_program_flash_region+0x84>
+    {
+      remaining -= BOOT_FLASHWORD_SIZE;
+ 80005b4:	6d7b      	ldr	r3, [r7, #84]	@ 0x54
+ 80005b6:	3b20      	subs	r3, #32
+ 80005b8:	657b      	str	r3, [r7, #84]	@ 0x54
+ 80005ba:	e001      	b.n	80005c0 <bootloader_program_flash_region+0x88>
+    }
+    else
+    {
+      remaining = 0U;
+ 80005bc:	2300      	movs	r3, #0
+ 80005be:	657b      	str	r3, [r7, #84]	@ 0x54
+  while (remaining != 0U)
+ 80005c0:	6d7b      	ldr	r3, [r7, #84]	@ 0x54
+ 80005c2:	2b00      	cmp	r3, #0
+ 80005c4:	d1c7      	bne.n	8000556 <bootloader_program_flash_region+0x1e>
+    }
+  }
+
+  return 1U;
+ 80005c6:	2301      	movs	r3, #1
+}
+ 80005c8:	4618      	mov	r0, r3
+ 80005ca:	375c      	adds	r7, #92	@ 0x5c
+ 80005cc:	46bd      	mov	sp, r7
+ 80005ce:	bd90      	pop	{r4, r7, pc}
+
+080005d0 <bootloader_clear_metadata>:
+
+static uint8_t bootloader_clear_metadata(void)
+{
+ 80005d0:	b580      	push	{r7, lr}
+ 80005d2:	af00      	add	r7, sp, #0
+  return bootloader_erase_flash_region(BOOT_METADATA_BASE, BOOT_METADATA_SIZE);
+ 80005d4:	f44f 3100 	mov.w	r1, #131072	@ 0x20000
+ 80005d8:	4802      	ldr	r0, [pc, #8]	@ (80005e4 <bootloader_clear_metadata+0x14>)
+ 80005da:	f7ff ff6b 	bl	80004b4 <bootloader_erase_flash_region>
+ 80005de:	4603      	mov	r3, r0
+}
+ 80005e0:	4618      	mov	r0, r3
+ 80005e2:	bd80      	pop	{r7, pc}
+ 80005e4:	081e0000 	.word	0x081e0000
+
+080005e8 <bootloader_copy_staging_image>:
+
+static uint8_t bootloader_copy_staging_image(void)
+{
+ 80005e8:	b580      	push	{r7, lr}
+ 80005ea:	b082      	sub	sp, #8
+ 80005ec:	af00      	add	r7, sp, #0
+  uint32_t image_size = 0U;
+ 80005ee:	2300      	movs	r3, #0
+ 80005f0:	607b      	str	r3, [r7, #4]
+  uint32_t image_crc32 = 0U;
+ 80005f2:	2300      	movs	r3, #0
+ 80005f4:	603b      	str	r3, [r7, #0]
+
+  if (!bootloader_is_staging_image_ready(&image_size, &image_crc32))
+ 80005f6:	463a      	mov	r2, r7
+ 80005f8:	1d3b      	adds	r3, r7, #4
+ 80005fa:	4611      	mov	r1, r2
+ 80005fc:	4618      	mov	r0, r3
+ 80005fe:	f7ff ff09 	bl	8000414 <bootloader_is_staging_image_ready>
+ 8000602:	4603      	mov	r3, r0
+ 8000604:	2b00      	cmp	r3, #0
+ 8000606:	d101      	bne.n	800060c <bootloader_copy_staging_image+0x24>
+  {
+    return 0U;
+ 8000608:	2300      	movs	r3, #0
+ 800060a:	e02d      	b.n	8000668 <bootloader_copy_staging_image+0x80>
+  }
+
+  if (!bootloader_erase_flash_region(BOOT_APPLICATION_BASE, BOOT_APPLICATION_SIZE))
+ 800060c:	f44f 2160 	mov.w	r1, #917504	@ 0xe0000
+ 8000610:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 8000614:	f7ff ff4e 	bl	80004b4 <bootloader_erase_flash_region>
+ 8000618:	4603      	mov	r3, r0
+ 800061a:	2b00      	cmp	r3, #0
+ 800061c:	d101      	bne.n	8000622 <bootloader_copy_staging_image+0x3a>
+  {
+    return 0U;
+ 800061e:	2300      	movs	r3, #0
+ 8000620:	e022      	b.n	8000668 <bootloader_copy_staging_image+0x80>
+  }
+
+  if (!bootloader_program_flash_region(BOOT_APPLICATION_BASE,
+ 8000622:	687b      	ldr	r3, [r7, #4]
+ 8000624:	461a      	mov	r2, r3
+ 8000626:	4912      	ldr	r1, [pc, #72]	@ (8000670 <bootloader_copy_staging_image+0x88>)
+ 8000628:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 800062c:	f7ff ff84 	bl	8000538 <bootloader_program_flash_region>
+ 8000630:	4603      	mov	r3, r0
+ 8000632:	2b00      	cmp	r3, #0
+ 8000634:	d101      	bne.n	800063a <bootloader_copy_staging_image+0x52>
+                                       BOOT_STAGING_BASE,
+                                       image_size))
+  {
+    return 0U;
+ 8000636:	2300      	movs	r3, #0
+ 8000638:	e016      	b.n	8000668 <bootloader_copy_staging_image+0x80>
+  }
+
+  if ((image_crc32 != 0U) &&
+ 800063a:	683b      	ldr	r3, [r7, #0]
+ 800063c:	2b00      	cmp	r3, #0
+ 800063e:	d00b      	beq.n	8000658 <bootloader_copy_staging_image+0x70>
+      (bootloader_compute_crc32(BOOT_APPLICATION_BASE, image_size) != image_crc32))
+ 8000640:	687b      	ldr	r3, [r7, #4]
+ 8000642:	4619      	mov	r1, r3
+ 8000644:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 8000648:	f7ff fe52 	bl	80002f0 <bootloader_compute_crc32>
+ 800064c:	4602      	mov	r2, r0
+ 800064e:	683b      	ldr	r3, [r7, #0]
+  if ((image_crc32 != 0U) &&
+ 8000650:	429a      	cmp	r2, r3
+ 8000652:	d001      	beq.n	8000658 <bootloader_copy_staging_image+0x70>
+  {
+    return 0U;
+ 8000654:	2300      	movs	r3, #0
+ 8000656:	e007      	b.n	8000668 <bootloader_copy_staging_image+0x80>
+  }
+
+  if (!bootloader_clear_metadata())
+ 8000658:	f7ff ffba 	bl	80005d0 <bootloader_clear_metadata>
+ 800065c:	4603      	mov	r3, r0
+ 800065e:	2b00      	cmp	r3, #0
+ 8000660:	d101      	bne.n	8000666 <bootloader_copy_staging_image+0x7e>
+  {
+    return 0U;
+ 8000662:	2300      	movs	r3, #0
+ 8000664:	e000      	b.n	8000668 <bootloader_copy_staging_image+0x80>
+  }
+
+  return 1U;
+ 8000666:	2301      	movs	r3, #1
+}
+ 8000668:	4618      	mov	r0, r3
+ 800066a:	3708      	adds	r7, #8
+ 800066c:	46bd      	mov	sp, r7
+ 800066e:	bd80      	pop	{r7, pc}
+ 8000670:	08020000 	.word	0x08020000
+
+08000674 <bootloader_jump_to_application>:
+
+static void bootloader_jump_to_application(uint32_t app_base)
+{
+ 8000674:	b580      	push	{r7, lr}
+ 8000676:	b086      	sub	sp, #24
+ 8000678:	af00      	add	r7, sp, #0
+ 800067a:	6078      	str	r0, [r7, #4]
+  typedef void (*pFunction)(void);
+
+  uint32_t app_stack = bootloader_read_word(app_base);
+ 800067c:	6878      	ldr	r0, [r7, #4]
+ 800067e:	f7ff fe2b 	bl	80002d8 <bootloader_read_word>
+ 8000682:	6178      	str	r0, [r7, #20]
+  uint32_t app_reset = bootloader_read_word(app_base + 4U);
+ 8000684:	687b      	ldr	r3, [r7, #4]
+ 8000686:	3304      	adds	r3, #4
+ 8000688:	4618      	mov	r0, r3
+ 800068a:	f7ff fe25 	bl	80002d8 <bootloader_read_word>
+ 800068e:	6138      	str	r0, [r7, #16]
+  pFunction app_entry = (pFunction)app_reset;
+ 8000690:	693b      	ldr	r3, [r7, #16]
+ 8000692:	60fb      	str	r3, [r7, #12]
+  \details Disables IRQ interrupts by setting the I-bit in the CPSR.
+           Can only be executed in Privileged modes.
+ */
+__STATIC_FORCEINLINE void __disable_irq(void)
+{
+  __ASM volatile ("cpsid i" : : : "memory");
+ 8000694:	b672      	cpsid	i
+}
+ 8000696:	bf00      	nop
+
+  __disable_irq();
+
+  HAL_SuspendTick();
+ 8000698:	f000 faae 	bl	8000bf8 <HAL_SuspendTick>
+  HAL_RCC_DeInit();
+ 800069c:	f000 fea2 	bl	80013e4 <HAL_RCC_DeInit>
+  HAL_DeInit();
+ 80006a0:	f000 f9ee 	bl	8000a80 <HAL_DeInit>
+
+  SysTick->CTRL = 0U;
+ 80006a4:	4b12      	ldr	r3, [pc, #72]	@ (80006f0 <bootloader_jump_to_application+0x7c>)
+ 80006a6:	2200      	movs	r2, #0
+ 80006a8:	601a      	str	r2, [r3, #0]
+  SysTick->LOAD = 0U;
+ 80006aa:	4b11      	ldr	r3, [pc, #68]	@ (80006f0 <bootloader_jump_to_application+0x7c>)
+ 80006ac:	2200      	movs	r2, #0
+ 80006ae:	605a      	str	r2, [r3, #4]
+  SysTick->VAL = 0U;
+ 80006b0:	4b0f      	ldr	r3, [pc, #60]	@ (80006f0 <bootloader_jump_to_application+0x7c>)
+ 80006b2:	2200      	movs	r2, #0
+ 80006b4:	609a      	str	r2, [r3, #8]
+
+  SCB->VTOR = app_base;
+ 80006b6:	4a0f      	ldr	r2, [pc, #60]	@ (80006f4 <bootloader_jump_to_application+0x80>)
+ 80006b8:	687b      	ldr	r3, [r7, #4]
+ 80006ba:	6093      	str	r3, [r2, #8]
+  \details Acts as a special kind of Data Memory Barrier.
+           It completes when all explicit memory accesses before this instruction complete.
+ */
+__STATIC_FORCEINLINE void __DSB(void)
+{
+  __ASM volatile ("dsb 0xF":::"memory");
+ 80006bc:	f3bf 8f4f 	dsb	sy
+}
+ 80006c0:	bf00      	nop
+  __ASM volatile ("isb 0xF":::"memory");
+ 80006c2:	f3bf 8f6f 	isb	sy
+}
+ 80006c6:	bf00      	nop
+ 80006c8:	697b      	ldr	r3, [r7, #20]
+ 80006ca:	60bb      	str	r3, [r7, #8]
+  __ASM volatile ("MSR msp, %0" : : "r" (topOfMainStack) : );
+ 80006cc:	68bb      	ldr	r3, [r7, #8]
+ 80006ce:	f383 8808 	msr	MSP, r3
+}
+ 80006d2:	bf00      	nop
+  __ASM volatile ("dsb 0xF":::"memory");
+ 80006d4:	f3bf 8f4f 	dsb	sy
+}
+ 80006d8:	bf00      	nop
+  __ASM volatile ("isb 0xF":::"memory");
+ 80006da:	f3bf 8f6f 	isb	sy
+}
+ 80006de:	bf00      	nop
+
+  __set_MSP(app_stack);
+  __DSB();
+  __ISB();
+
+  app_entry();
+ 80006e0:	68fb      	ldr	r3, [r7, #12]
+ 80006e2:	4798      	blx	r3
+
+  bootloader_system_reset();
+ 80006e4:	f000 f836 	bl	8000754 <bootloader_system_reset>
+}
+ 80006e8:	bf00      	nop
+ 80006ea:	3718      	adds	r7, #24
+ 80006ec:	46bd      	mov	sp, r7
+ 80006ee:	bd80      	pop	{r7, pc}
+ 80006f0:	e000e010 	.word	0xe000e010
+ 80006f4:	e000ed00 	.word	0xe000ed00
+
+080006f8 <bootloader_run>:
+
+static void bootloader_run(void)
+{
+ 80006f8:	b580      	push	{r7, lr}
+ 80006fa:	b082      	sub	sp, #8
+ 80006fc:	af00      	add	r7, sp, #0
+  uint8_t staging_ready = bootloader_is_staging_image_ready(NULL, NULL);
+ 80006fe:	2100      	movs	r1, #0
+ 8000700:	2000      	movs	r0, #0
+ 8000702:	f7ff fe87 	bl	8000414 <bootloader_is_staging_image_ready>
+ 8000706:	4603      	mov	r3, r0
+ 8000708:	71fb      	strb	r3, [r7, #7]
+
+  HAL_FLASH_Unlock();
+ 800070a:	f000 fbfb 	bl	8000f04 <HAL_FLASH_Unlock>
+
+  if (staging_ready)
+ 800070e:	79fb      	ldrb	r3, [r7, #7]
+ 8000710:	2b00      	cmp	r3, #0
+ 8000712:	d008      	beq.n	8000726 <bootloader_run+0x2e>
+  {
+    if (!bootloader_copy_staging_image())
+ 8000714:	f7ff ff68 	bl	80005e8 <bootloader_copy_staging_image>
+ 8000718:	4603      	mov	r3, r0
+ 800071a:	2b00      	cmp	r3, #0
+ 800071c:	d103      	bne.n	8000726 <bootloader_run+0x2e>
+    {
+      HAL_FLASH_Lock();
+ 800071e:	f000 fc2b 	bl	8000f78 <HAL_FLASH_Lock>
+      bootloader_rollback_version();
+ 8000722:	f000 f825 	bl	8000770 <bootloader_rollback_version>
+    }
+  }
+
+  HAL_FLASH_Lock();
+ 8000726:	f000 fc27 	bl	8000f78 <HAL_FLASH_Lock>
+
+  if (!bootloader_is_application_image_valid(BOOT_APPLICATION_BASE))
+ 800072a:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 800072e:	f7ff fe37 	bl	80003a0 <bootloader_is_application_image_valid>
+ 8000732:	4603      	mov	r3, r0
+ 8000734:	2b00      	cmp	r3, #0
+ 8000736:	d104      	bne.n	8000742 <bootloader_run+0x4a>
+  {
+    if (staging_ready)
+ 8000738:	79fb      	ldrb	r3, [r7, #7]
+ 800073a:	2b00      	cmp	r3, #0
+ 800073c:	d001      	beq.n	8000742 <bootloader_run+0x4a>
+    {
+      bootloader_rollback_version();
+ 800073e:	f000 f817 	bl	8000770 <bootloader_rollback_version>
+    }
+  }
+
+  bootloader_jump_to_application(BOOT_APPLICATION_BASE);
+ 8000742:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 8000746:	f7ff ff95 	bl	8000674 <bootloader_jump_to_application>
+}
+ 800074a:	bf00      	nop
+ 800074c:	3708      	adds	r7, #8
+ 800074e:	46bd      	mov	sp, r7
+ 8000750:	bd80      	pop	{r7, pc}
+	...
+
+08000754 <bootloader_system_reset>:
+
+static void bootloader_system_reset(void)
+{
+ 8000754:	b480      	push	{r7}
+ 8000756:	af00      	add	r7, sp, #0
+  __ASM volatile ("dsb 0xF":::"memory");
+ 8000758:	f3bf 8f4f 	dsb	sy
+}
+ 800075c:	bf00      	nop
+  __DSB();
+  SCB->AIRCR = (0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+ 800075e:	4b02      	ldr	r3, [pc, #8]	@ (8000768 <bootloader_system_reset+0x14>)
+ 8000760:	4a02      	ldr	r2, [pc, #8]	@ (800076c <bootloader_system_reset+0x18>)
+ 8000762:	60da      	str	r2, [r3, #12]
+               SCB_AIRCR_SYSRESETREQ_Msk;
+  while (1)
+  {
+    __NOP();
+ 8000764:	bf00      	nop
+ 8000766:	e7fd      	b.n	8000764 <bootloader_system_reset+0x10>
+ 8000768:	e000ed00 	.word	0xe000ed00
+ 800076c:	05fa0004 	.word	0x05fa0004
+
+08000770 <bootloader_rollback_version>:
+  }
+}
+
+static void bootloader_rollback_version(void)
+{
+ 8000770:	b580      	push	{r7, lr}
+ 8000772:	af00      	add	r7, sp, #0
+  if (bootloader_is_application_image_valid(BOOT_APPLICATION_BASE))
+ 8000774:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 8000778:	f7ff fe12 	bl	80003a0 <bootloader_is_application_image_valid>
+ 800077c:	4603      	mov	r3, r0
+ 800077e:	2b00      	cmp	r3, #0
+ 8000780:	d003      	beq.n	800078a <bootloader_rollback_version+0x1a>
+  {
+    bootloader_jump_to_application(BOOT_APPLICATION_BASE);
+ 8000782:	f04f 6001 	mov.w	r0, #135266304	@ 0x8100000
+ 8000786:	f7ff ff75 	bl	8000674 <bootloader_jump_to_application>
+  __ASM volatile ("cpsid i" : : : "memory");
+ 800078a:	b672      	cpsid	i
+}
+ 800078c:	bf00      	nop
+  }
+
+  __disable_irq();
+  bootloader_system_reset();
+ 800078e:	f7ff ffe1 	bl	8000754 <bootloader_system_reset>
+}
+ 8000792:	bf00      	nop
+ 8000794:	bd80      	pop	{r7, pc}
+
+08000796 <main>:
+
+int main(void)
+{
+ 8000796:	b580      	push	{r7, lr}
+ 8000798:	af00      	add	r7, sp, #0
+  HAL_Init();
+ 800079a:	f000 f935 	bl	8000a08 <HAL_Init>
+  bootloader_run();
+ 800079e:	f7ff ffab 	bl	80006f8 <bootloader_run>
+  bootloader_system_reset();
+ 80007a2:	f7ff ffd7 	bl	8000754 <bootloader_system_reset>
+ 80007a6:	2300      	movs	r3, #0
+}
+ 80007a8:	4618      	mov	r0, r3
+ 80007aa:	bd80      	pop	{r7, pc}
+
+080007ac <HAL_MspInit>:
+/* USER CODE END 0 */
+/**
+  * Initializes the Global MSP.
+  */
+void HAL_MspInit(void)
+{
+ 80007ac:	b480      	push	{r7}
+ 80007ae:	b083      	sub	sp, #12
+ 80007b0:	af00      	add	r7, sp, #0
+
+  /* USER CODE BEGIN MspInit 0 */
+
+  /* USER CODE END MspInit 0 */
+
+  __HAL_RCC_SYSCFG_CLK_ENABLE();
+ 80007b2:	4b0a      	ldr	r3, [pc, #40]	@ (80007dc <HAL_MspInit+0x30>)
+ 80007b4:	f8d3 30f4 	ldr.w	r3, [r3, #244]	@ 0xf4
+ 80007b8:	4a08      	ldr	r2, [pc, #32]	@ (80007dc <HAL_MspInit+0x30>)
+ 80007ba:	f043 0302 	orr.w	r3, r3, #2
+ 80007be:	f8c2 30f4 	str.w	r3, [r2, #244]	@ 0xf4
+ 80007c2:	4b06      	ldr	r3, [pc, #24]	@ (80007dc <HAL_MspInit+0x30>)
+ 80007c4:	f8d3 30f4 	ldr.w	r3, [r3, #244]	@ 0xf4
+ 80007c8:	f003 0302 	and.w	r3, r3, #2
+ 80007cc:	607b      	str	r3, [r7, #4]
+ 80007ce:	687b      	ldr	r3, [r7, #4]
+  /* System interrupt init*/
+
+  /* USER CODE BEGIN MspInit 1 */
+
+  /* USER CODE END MspInit 1 */
+}
+ 80007d0:	bf00      	nop
+ 80007d2:	370c      	adds	r7, #12
+ 80007d4:	46bd      	mov	sp, r7
+ 80007d6:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80007da:	4770      	bx	lr
+ 80007dc:	58024400 	.word	0x58024400
+
+080007e0 <NMI_Handler>:
+/******************************************************************************/
+/**
+  * @brief This function handles Non maskable interrupt.
+  */
+void NMI_Handler(void)
+{
+ 80007e0:	b480      	push	{r7}
+ 80007e2:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
+
+  /* USER CODE END NonMaskableInt_IRQn 0 */
+  /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
+   while (1)
+ 80007e4:	bf00      	nop
+ 80007e6:	e7fd      	b.n	80007e4 <NMI_Handler+0x4>
+
+080007e8 <HardFault_Handler>:
+
+/**
+  * @brief This function handles Hard fault interrupt.
+  */
+void HardFault_Handler(void)
+{
+ 80007e8:	b480      	push	{r7}
+ 80007ea:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN HardFault_IRQn 0 */
+
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+ 80007ec:	bf00      	nop
+ 80007ee:	e7fd      	b.n	80007ec <HardFault_Handler+0x4>
+
+080007f0 <MemManage_Handler>:
+
+/**
+  * @brief This function handles Memory management fault.
+  */
+void MemManage_Handler(void)
+{
+ 80007f0:	b480      	push	{r7}
+ 80007f2:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN MemoryManagement_IRQn 0 */
+
+  /* USER CODE END MemoryManagement_IRQn 0 */
+  while (1)
+ 80007f4:	bf00      	nop
+ 80007f6:	e7fd      	b.n	80007f4 <MemManage_Handler+0x4>
+
+080007f8 <BusFault_Handler>:
+
+/**
+  * @brief This function handles Pre-fetch fault, memory access fault.
+  */
+void BusFault_Handler(void)
+{
+ 80007f8:	b480      	push	{r7}
+ 80007fa:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN BusFault_IRQn 0 */
+
+  /* USER CODE END BusFault_IRQn 0 */
+  while (1)
+ 80007fc:	bf00      	nop
+ 80007fe:	e7fd      	b.n	80007fc <BusFault_Handler+0x4>
+
+08000800 <UsageFault_Handler>:
+
+/**
+  * @brief This function handles Undefined instruction or illegal state.
+  */
+void UsageFault_Handler(void)
+{
+ 8000800:	b480      	push	{r7}
+ 8000802:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN UsageFault_IRQn 0 */
+
+  /* USER CODE END UsageFault_IRQn 0 */
+  while (1)
+ 8000804:	bf00      	nop
+ 8000806:	e7fd      	b.n	8000804 <UsageFault_Handler+0x4>
+
+08000808 <SVC_Handler>:
+
+/**
+  * @brief This function handles System service call via SWI instruction.
+  */
+void SVC_Handler(void)
+{
+ 8000808:	b480      	push	{r7}
+ 800080a:	af00      	add	r7, sp, #0
+
+  /* USER CODE END SVCall_IRQn 0 */
+  /* USER CODE BEGIN SVCall_IRQn 1 */
+
+  /* USER CODE END SVCall_IRQn 1 */
+}
+ 800080c:	bf00      	nop
+ 800080e:	46bd      	mov	sp, r7
+ 8000810:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000814:	4770      	bx	lr
+
+08000816 <DebugMon_Handler>:
+
+/**
+  * @brief This function handles Debug monitor.
+  */
+void DebugMon_Handler(void)
+{
+ 8000816:	b480      	push	{r7}
+ 8000818:	af00      	add	r7, sp, #0
+
+  /* USER CODE END DebugMonitor_IRQn 0 */
+  /* USER CODE BEGIN DebugMonitor_IRQn 1 */
+
+  /* USER CODE END DebugMonitor_IRQn 1 */
+}
+ 800081a:	bf00      	nop
+ 800081c:	46bd      	mov	sp, r7
+ 800081e:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000822:	4770      	bx	lr
+
+08000824 <PendSV_Handler>:
+
+/**
+  * @brief This function handles Pendable request for system service.
+  */
+void PendSV_Handler(void)
+{
+ 8000824:	b480      	push	{r7}
+ 8000826:	af00      	add	r7, sp, #0
+
+  /* USER CODE END PendSV_IRQn 0 */
+  /* USER CODE BEGIN PendSV_IRQn 1 */
+
+  /* USER CODE END PendSV_IRQn 1 */
+}
+ 8000828:	bf00      	nop
+ 800082a:	46bd      	mov	sp, r7
+ 800082c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000830:	4770      	bx	lr
+
+08000832 <SysTick_Handler>:
+
+/**
+  * @brief This function handles System tick timer.
+  */
+void SysTick_Handler(void)
+{
+ 8000832:	b580      	push	{r7, lr}
+ 8000834:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN SysTick_IRQn 0 */
+
+  /* USER CODE END SysTick_IRQn 0 */
+  HAL_IncTick();
+ 8000836:	f000 f9bf 	bl	8000bb8 <HAL_IncTick>
+  /* USER CODE BEGIN SysTick_IRQn 1 */
+
+  /* USER CODE END SysTick_IRQn 1 */
+}
+ 800083a:	bf00      	nop
+ 800083c:	bd80      	pop	{r7, pc}
+	...
+
+08000840 <SystemInit>:
+  *         configuration.
+  * @param  None
+  * @retval None
+  */
+void SystemInit (void)
+{
+ 8000840:	b480      	push	{r7}
+ 8000842:	af00      	add	r7, sp, #0
+ __IO uint32_t tmpreg;
+#endif /* DATA_IN_D2_SRAM */
+
+  /* FPU settings ------------------------------------------------------------*/
+  #if (__FPU_PRESENT == 1) && (__FPU_USED == 1)
+    SCB->CPACR |= ((3UL << (10*2))|(3UL << (11*2)));  /* set CP10 and CP11 Full Access */
+ 8000844:	4b43      	ldr	r3, [pc, #268]	@ (8000954 <SystemInit+0x114>)
+ 8000846:	f8d3 3088 	ldr.w	r3, [r3, #136]	@ 0x88
+ 800084a:	4a42      	ldr	r2, [pc, #264]	@ (8000954 <SystemInit+0x114>)
+ 800084c:	f443 0370 	orr.w	r3, r3, #15728640	@ 0xf00000
+ 8000850:	f8c2 3088 	str.w	r3, [r2, #136]	@ 0x88
+  #endif
+  /* Reset the RCC clock configuration to the default reset state ------------*/
+
+   /* Increasing the CPU frequency */
+  if(FLASH_LATENCY_DEFAULT  > (READ_BIT((FLASH->ACR), FLASH_ACR_LATENCY)))
+ 8000854:	4b40      	ldr	r3, [pc, #256]	@ (8000958 <SystemInit+0x118>)
+ 8000856:	681b      	ldr	r3, [r3, #0]
+ 8000858:	f003 030f 	and.w	r3, r3, #15
+ 800085c:	2b06      	cmp	r3, #6
+ 800085e:	d807      	bhi.n	8000870 <SystemInit+0x30>
+  {
+    /* Program the new number of wait states to the LATENCY bits in the FLASH_ACR register */
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, (uint32_t)(FLASH_LATENCY_DEFAULT));
+ 8000860:	4b3d      	ldr	r3, [pc, #244]	@ (8000958 <SystemInit+0x118>)
+ 8000862:	681b      	ldr	r3, [r3, #0]
+ 8000864:	f023 030f 	bic.w	r3, r3, #15
+ 8000868:	4a3b      	ldr	r2, [pc, #236]	@ (8000958 <SystemInit+0x118>)
+ 800086a:	f043 0307 	orr.w	r3, r3, #7
+ 800086e:	6013      	str	r3, [r2, #0]
+  }
+
+  /* Set HSION bit */
+  RCC->CR |= RCC_CR_HSION;
+ 8000870:	4b3a      	ldr	r3, [pc, #232]	@ (800095c <SystemInit+0x11c>)
+ 8000872:	681b      	ldr	r3, [r3, #0]
+ 8000874:	4a39      	ldr	r2, [pc, #228]	@ (800095c <SystemInit+0x11c>)
+ 8000876:	f043 0301 	orr.w	r3, r3, #1
+ 800087a:	6013      	str	r3, [r2, #0]
+
+  /* Reset CFGR register */
+  RCC->CFGR = 0x00000000;
+ 800087c:	4b37      	ldr	r3, [pc, #220]	@ (800095c <SystemInit+0x11c>)
+ 800087e:	2200      	movs	r2, #0
+ 8000880:	611a      	str	r2, [r3, #16]
+
+  /* Reset HSEON, HSECSSON, CSION, HSI48ON, CSIKERON, PLL1ON, PLL2ON and PLL3ON bits */
+  RCC->CR &= 0xEAF6ED7FU;
+ 8000882:	4b36      	ldr	r3, [pc, #216]	@ (800095c <SystemInit+0x11c>)
+ 8000884:	681a      	ldr	r2, [r3, #0]
+ 8000886:	4935      	ldr	r1, [pc, #212]	@ (800095c <SystemInit+0x11c>)
+ 8000888:	4b35      	ldr	r3, [pc, #212]	@ (8000960 <SystemInit+0x120>)
+ 800088a:	4013      	ands	r3, r2
+ 800088c:	600b      	str	r3, [r1, #0]
+
+   /* Decreasing the number of wait states because of lower CPU frequency */
+  if(FLASH_LATENCY_DEFAULT  < (READ_BIT((FLASH->ACR), FLASH_ACR_LATENCY)))
+ 800088e:	4b32      	ldr	r3, [pc, #200]	@ (8000958 <SystemInit+0x118>)
+ 8000890:	681b      	ldr	r3, [r3, #0]
+ 8000892:	f003 0308 	and.w	r3, r3, #8
+ 8000896:	2b00      	cmp	r3, #0
+ 8000898:	d007      	beq.n	80008aa <SystemInit+0x6a>
+  {
+    /* Program the new number of wait states to the LATENCY bits in the FLASH_ACR register */
+    MODIFY_REG(FLASH->ACR, FLASH_ACR_LATENCY, (uint32_t)(FLASH_LATENCY_DEFAULT));
+ 800089a:	4b2f      	ldr	r3, [pc, #188]	@ (8000958 <SystemInit+0x118>)
+ 800089c:	681b      	ldr	r3, [r3, #0]
+ 800089e:	f023 030f 	bic.w	r3, r3, #15
+ 80008a2:	4a2d      	ldr	r2, [pc, #180]	@ (8000958 <SystemInit+0x118>)
+ 80008a4:	f043 0307 	orr.w	r3, r3, #7
+ 80008a8:	6013      	str	r3, [r2, #0]
+  }
+
+#if defined(D3_SRAM_BASE)
+  /* Reset D1CFGR register */
+  RCC->D1CFGR = 0x00000000;
+ 80008aa:	4b2c      	ldr	r3, [pc, #176]	@ (800095c <SystemInit+0x11c>)
+ 80008ac:	2200      	movs	r2, #0
+ 80008ae:	619a      	str	r2, [r3, #24]
+
+  /* Reset D2CFGR register */
+  RCC->D2CFGR = 0x00000000;
+ 80008b0:	4b2a      	ldr	r3, [pc, #168]	@ (800095c <SystemInit+0x11c>)
+ 80008b2:	2200      	movs	r2, #0
+ 80008b4:	61da      	str	r2, [r3, #28]
+
+  /* Reset D3CFGR register */
+  RCC->D3CFGR = 0x00000000;
+ 80008b6:	4b29      	ldr	r3, [pc, #164]	@ (800095c <SystemInit+0x11c>)
+ 80008b8:	2200      	movs	r2, #0
+ 80008ba:	621a      	str	r2, [r3, #32]
+
+  /* Reset SRDCFGR register */
+  RCC->SRDCFGR = 0x00000000;
+#endif
+  /* Reset PLLCKSELR register */
+  RCC->PLLCKSELR = 0x02020200;
+ 80008bc:	4b27      	ldr	r3, [pc, #156]	@ (800095c <SystemInit+0x11c>)
+ 80008be:	4a29      	ldr	r2, [pc, #164]	@ (8000964 <SystemInit+0x124>)
+ 80008c0:	629a      	str	r2, [r3, #40]	@ 0x28
+
+  /* Reset PLLCFGR register */
+  RCC->PLLCFGR = 0x01FF0000;
+ 80008c2:	4b26      	ldr	r3, [pc, #152]	@ (800095c <SystemInit+0x11c>)
+ 80008c4:	4a28      	ldr	r2, [pc, #160]	@ (8000968 <SystemInit+0x128>)
+ 80008c6:	62da      	str	r2, [r3, #44]	@ 0x2c
+  /* Reset PLL1DIVR register */
+  RCC->PLL1DIVR = 0x01010280;
+ 80008c8:	4b24      	ldr	r3, [pc, #144]	@ (800095c <SystemInit+0x11c>)
+ 80008ca:	4a28      	ldr	r2, [pc, #160]	@ (800096c <SystemInit+0x12c>)
+ 80008cc:	631a      	str	r2, [r3, #48]	@ 0x30
+  /* Reset PLL1FRACR register */
+  RCC->PLL1FRACR = 0x00000000;
+ 80008ce:	4b23      	ldr	r3, [pc, #140]	@ (800095c <SystemInit+0x11c>)
+ 80008d0:	2200      	movs	r2, #0
+ 80008d2:	635a      	str	r2, [r3, #52]	@ 0x34
+
+  /* Reset PLL2DIVR register */
+  RCC->PLL2DIVR = 0x01010280;
+ 80008d4:	4b21      	ldr	r3, [pc, #132]	@ (800095c <SystemInit+0x11c>)
+ 80008d6:	4a25      	ldr	r2, [pc, #148]	@ (800096c <SystemInit+0x12c>)
+ 80008d8:	639a      	str	r2, [r3, #56]	@ 0x38
+
+  /* Reset PLL2FRACR register */
+
+  RCC->PLL2FRACR = 0x00000000;
+ 80008da:	4b20      	ldr	r3, [pc, #128]	@ (800095c <SystemInit+0x11c>)
+ 80008dc:	2200      	movs	r2, #0
+ 80008de:	63da      	str	r2, [r3, #60]	@ 0x3c
+  /* Reset PLL3DIVR register */
+  RCC->PLL3DIVR = 0x01010280;
+ 80008e0:	4b1e      	ldr	r3, [pc, #120]	@ (800095c <SystemInit+0x11c>)
+ 80008e2:	4a22      	ldr	r2, [pc, #136]	@ (800096c <SystemInit+0x12c>)
+ 80008e4:	641a      	str	r2, [r3, #64]	@ 0x40
+
+  /* Reset PLL3FRACR register */
+  RCC->PLL3FRACR = 0x00000000;
+ 80008e6:	4b1d      	ldr	r3, [pc, #116]	@ (800095c <SystemInit+0x11c>)
+ 80008e8:	2200      	movs	r2, #0
+ 80008ea:	645a      	str	r2, [r3, #68]	@ 0x44
+
+  /* Reset HSEBYP bit */
+  RCC->CR &= 0xFFFBFFFFU;
+ 80008ec:	4b1b      	ldr	r3, [pc, #108]	@ (800095c <SystemInit+0x11c>)
+ 80008ee:	681b      	ldr	r3, [r3, #0]
+ 80008f0:	4a1a      	ldr	r2, [pc, #104]	@ (800095c <SystemInit+0x11c>)
+ 80008f2:	f423 2380 	bic.w	r3, r3, #262144	@ 0x40000
+ 80008f6:	6013      	str	r3, [r2, #0]
+
+  /* Disable all interrupts */
+  RCC->CIER = 0x00000000;
+ 80008f8:	4b18      	ldr	r3, [pc, #96]	@ (800095c <SystemInit+0x11c>)
+ 80008fa:	2200      	movs	r2, #0
+ 80008fc:	661a      	str	r2, [r3, #96]	@ 0x60
+
+#if (STM32H7_DEV_ID == 0x450UL)
+  /* dual core CM7 or single core line */
+  if((DBGMCU->IDCODE & 0xFFFF0000U) < 0x20000000U)
+ 80008fe:	4b1c      	ldr	r3, [pc, #112]	@ (8000970 <SystemInit+0x130>)
+ 8000900:	681a      	ldr	r2, [r3, #0]
+ 8000902:	4b1c      	ldr	r3, [pc, #112]	@ (8000974 <SystemInit+0x134>)
+ 8000904:	4013      	ands	r3, r2
+ 8000906:	f1b3 5f00 	cmp.w	r3, #536870912	@ 0x20000000
+ 800090a:	d202      	bcs.n	8000912 <SystemInit+0xd2>
+  {
+    /* if stm32h7 revY*/
+    /* Change  the switch matrix read issuing capability to 1 for the AXI SRAM target (Target 7) */
+    *((__IO uint32_t*)0x51008108) = 0x000000001U;
+ 800090c:	4b1a      	ldr	r3, [pc, #104]	@ (8000978 <SystemInit+0x138>)
+ 800090e:	2201      	movs	r2, #1
+ 8000910:	601a      	str	r2, [r3, #0]
+#if defined(USER_VECT_TAB_ADDRESS)
+  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal D2 AXI-RAM or in Internal FLASH */
+#endif /* USER_VECT_TAB_ADDRESS */
+
+#else
+  if(READ_BIT(RCC->AHB3ENR, RCC_AHB3ENR_FMCEN) == 0U)
+ 8000912:	4b12      	ldr	r3, [pc, #72]	@ (800095c <SystemInit+0x11c>)
+ 8000914:	f8d3 30d4 	ldr.w	r3, [r3, #212]	@ 0xd4
+ 8000918:	f403 5380 	and.w	r3, r3, #4096	@ 0x1000
+ 800091c:	2b00      	cmp	r3, #0
+ 800091e:	d113      	bne.n	8000948 <SystemInit+0x108>
+  {
+    /* Enable the FMC interface clock */
+    SET_BIT(RCC->AHB3ENR, RCC_AHB3ENR_FMCEN);
+ 8000920:	4b0e      	ldr	r3, [pc, #56]	@ (800095c <SystemInit+0x11c>)
+ 8000922:	f8d3 30d4 	ldr.w	r3, [r3, #212]	@ 0xd4
+ 8000926:	4a0d      	ldr	r2, [pc, #52]	@ (800095c <SystemInit+0x11c>)
+ 8000928:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 800092c:	f8c2 30d4 	str.w	r3, [r2, #212]	@ 0xd4
+    /*
+     * Disable the FMC bank1 (enabled after reset).
+     * This, prevents CPU speculation access on this bank which blocks the use of FMC during
+     * 24us. During this time the others FMC master (such as LTDC) cannot use it!
+     */
+    FMC_Bank1_R->BTCR[0] = 0x000030D2;
+ 8000930:	4b12      	ldr	r3, [pc, #72]	@ (800097c <SystemInit+0x13c>)
+ 8000932:	f243 02d2 	movw	r2, #12498	@ 0x30d2
+ 8000936:	601a      	str	r2, [r3, #0]
+
+    /* Disable the FMC interface clock */
+    CLEAR_BIT(RCC->AHB3ENR, RCC_AHB3ENR_FMCEN);
+ 8000938:	4b08      	ldr	r3, [pc, #32]	@ (800095c <SystemInit+0x11c>)
+ 800093a:	f8d3 30d4 	ldr.w	r3, [r3, #212]	@ 0xd4
+ 800093e:	4a07      	ldr	r2, [pc, #28]	@ (800095c <SystemInit+0x11c>)
+ 8000940:	f423 5380 	bic.w	r3, r3, #4096	@ 0x1000
+ 8000944:	f8c2 30d4 	str.w	r3, [r2, #212]	@ 0xd4
+#if defined(USER_VECT_TAB_ADDRESS)
+  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal D1 AXI-RAM or in Internal FLASH */
+#endif /* USER_VECT_TAB_ADDRESS */
+
+#endif /*DUAL_CORE && CORE_CM4*/
+}
+ 8000948:	bf00      	nop
+ 800094a:	46bd      	mov	sp, r7
+ 800094c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000950:	4770      	bx	lr
+ 8000952:	bf00      	nop
+ 8000954:	e000ed00 	.word	0xe000ed00
+ 8000958:	52002000 	.word	0x52002000
+ 800095c:	58024400 	.word	0x58024400
+ 8000960:	eaf6ed7f 	.word	0xeaf6ed7f
+ 8000964:	02020200 	.word	0x02020200
+ 8000968:	01ff0000 	.word	0x01ff0000
+ 800096c:	01010280 	.word	0x01010280
+ 8000970:	5c001000 	.word	0x5c001000
+ 8000974:	ffff0000 	.word	0xffff0000
+ 8000978:	51008108 	.word	0x51008108
+ 800097c:	52004000 	.word	0x52004000
+
+08000980 <ExitRun0Mode>:
+  *
+  * @param  None
+  * @retval None
+  */
+void ExitRun0Mode(void)
+{
+ 8000980:	b480      	push	{r7}
+ 8000982:	af00      	add	r7, sp, #0
+  #if defined(SMPS)
+    /* Exit Run* mode by disabling SMPS and enabling LDO */
+    PWR->CR3 = (PWR->CR3 & ~PWR_CR3_SMPSEN) | PWR_CR3_LDOEN;
+  #else
+    /* Enable LDO mode */
+    PWR->CR3 |= PWR_CR3_LDOEN;
+ 8000984:	4b09      	ldr	r3, [pc, #36]	@ (80009ac <ExitRun0Mode+0x2c>)
+ 8000986:	68db      	ldr	r3, [r3, #12]
+ 8000988:	4a08      	ldr	r2, [pc, #32]	@ (80009ac <ExitRun0Mode+0x2c>)
+ 800098a:	f043 0302 	orr.w	r3, r3, #2
+ 800098e:	60d3      	str	r3, [r2, #12]
+  #endif /* SMPS */
+  /* Wait till voltage level flag is set */
+  while ((PWR->CSR1 & PWR_CSR1_ACTVOSRDY) == 0U)
+ 8000990:	bf00      	nop
+ 8000992:	4b06      	ldr	r3, [pc, #24]	@ (80009ac <ExitRun0Mode+0x2c>)
+ 8000994:	685b      	ldr	r3, [r3, #4]
+ 8000996:	f403 5300 	and.w	r3, r3, #8192	@ 0x2000
+ 800099a:	2b00      	cmp	r3, #0
+ 800099c:	d0f9      	beq.n	8000992 <ExitRun0Mode+0x12>
+  while ((PWR->CSR1 & PWR_CSR1_ACTVOSRDY) == 0U)
+  {}
+#else
+  /* No system power supply configuration is selected at exit Run* mode */
+#endif /* USE_PWR_LDO_SUPPLY */
+}
+ 800099e:	bf00      	nop
+ 80009a0:	bf00      	nop
+ 80009a2:	46bd      	mov	sp, r7
+ 80009a4:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80009a8:	4770      	bx	lr
+ 80009aa:	bf00      	nop
+ 80009ac:	58024800 	.word	0x58024800
+
+080009b0 <Reset_Handler>:
+
+    .section  .text.Reset_Handler
+  .weak  Reset_Handler
+  .type  Reset_Handler, %function
+Reset_Handler:
+  ldr   sp, =_estack      /* set stack pointer */
+ 80009b0:	f8df d038 	ldr.w	sp, [pc, #56]	@ 80009ec <LoopFillZerobss+0xe>
+
+/* Call the ExitRun0Mode function to configure the power supply */
+  bl  ExitRun0Mode
+ 80009b4:	f7ff ffe4 	bl	8000980 <ExitRun0Mode>
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 80009b8:	f7ff ff42 	bl	8000840 <SystemInit>
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 80009bc:	480c      	ldr	r0, [pc, #48]	@ (80009f0 <LoopFillZerobss+0x12>)
+  ldr r1, =_edata
+ 80009be:	490d      	ldr	r1, [pc, #52]	@ (80009f4 <LoopFillZerobss+0x16>)
+  ldr r2, =_sidata
+ 80009c0:	4a0d      	ldr	r2, [pc, #52]	@ (80009f8 <LoopFillZerobss+0x1a>)
+  movs r3, #0
+ 80009c2:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 80009c4:	e002      	b.n	80009cc <LoopCopyDataInit>
+
+080009c6 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 80009c6:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 80009c8:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 80009ca:	3304      	adds	r3, #4
+
+080009cc <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 80009cc:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 80009ce:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 80009d0:	d3f9      	bcc.n	80009c6 <CopyDataInit>
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 80009d2:	4a0a      	ldr	r2, [pc, #40]	@ (80009fc <LoopFillZerobss+0x1e>)
+  ldr r4, =_ebss
+ 80009d4:	4c0a      	ldr	r4, [pc, #40]	@ (8000a00 <LoopFillZerobss+0x22>)
+  movs r3, #0
+ 80009d6:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80009d8:	e001      	b.n	80009de <LoopFillZerobss>
+
+080009da <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80009da:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 80009dc:	3204      	adds	r2, #4
+
+080009de <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 80009de:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 80009e0:	d3fb      	bcc.n	80009da <FillZerobss>
+
+/* Call static constructors */
+    bl __libc_init_array
+ 80009e2:	f000 ffab 	bl	800193c <__libc_init_array>
+/* Call the application's entry point.*/
+  bl  main
+ 80009e6:	f7ff fed6 	bl	8000796 <main>
+  bx  lr
+ 80009ea:	4770      	bx	lr
+  ldr   sp, =_estack      /* set stack pointer */
+ 80009ec:	24080000 	.word	0x24080000
+  ldr r0, =_sdata
+ 80009f0:	24000000 	.word	0x24000000
+  ldr r1, =_edata
+ 80009f4:	24000010 	.word	0x24000010
+  ldr r2, =_sidata
+ 80009f8:	080019b4 	.word	0x080019b4
+  ldr r2, =_sbss
+ 80009fc:	24000010 	.word	0x24000010
+  ldr r4, =_ebss
+ 8000a00:	2400004c 	.word	0x2400004c
+
+08000a04 <ADC3_IRQHandler>:
+ * @retval None
+*/
+    .section  .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b  Infinite_Loop
+ 8000a04:	e7fe      	b.n	8000a04 <ADC3_IRQHandler>
+	...
+
+08000a08 <HAL_Init>:
+  *         need to ensure that the SysTick time base is always set to 1 millisecond
+  *         to have correct HAL operation.
+  * @retval HAL status
+  */
+HAL_StatusTypeDef HAL_Init(void)
+{
+ 8000a08:	b580      	push	{r7, lr}
+ 8000a0a:	b082      	sub	sp, #8
+ 8000a0c:	af00      	add	r7, sp, #0
+   __HAL_ART_CONFIG_BASE_ADDRESS(0x08100000UL);  /* Configure the Cortex-M4 ART Base address to the Flash Bank 2 : */
+   __HAL_ART_ENABLE();                           /* Enable the Cortex-M4 ART */
+#endif /* DUAL_CORE &&  CORE_CM4 */
+
+  /* Set Interrupt Group Priority */
+  HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+ 8000a0e:	2003      	movs	r0, #3
+ 8000a10:	f000 f9b4 	bl	8000d7c <HAL_NVIC_SetPriorityGrouping>
+
+  /* Update the SystemCoreClock global variable */
+#if defined(RCC_D1CFGR_D1CPRE)
+  common_system_clock = HAL_RCC_GetSysClockFreq() >> ((D1CorePrescTable[(RCC->D1CFGR & RCC_D1CFGR_D1CPRE)>> RCC_D1CFGR_D1CPRE_Pos]) & 0x1FU);
+ 8000a14:	f000 fe10 	bl	8001638 <HAL_RCC_GetSysClockFreq>
+ 8000a18:	4602      	mov	r2, r0
+ 8000a1a:	4b15      	ldr	r3, [pc, #84]	@ (8000a70 <HAL_Init+0x68>)
+ 8000a1c:	699b      	ldr	r3, [r3, #24]
+ 8000a1e:	0a1b      	lsrs	r3, r3, #8
+ 8000a20:	f003 030f 	and.w	r3, r3, #15
+ 8000a24:	4913      	ldr	r1, [pc, #76]	@ (8000a74 <HAL_Init+0x6c>)
+ 8000a26:	5ccb      	ldrb	r3, [r1, r3]
+ 8000a28:	f003 031f 	and.w	r3, r3, #31
+ 8000a2c:	fa22 f303 	lsr.w	r3, r2, r3
+ 8000a30:	607b      	str	r3, [r7, #4]
+  common_system_clock = HAL_RCC_GetSysClockFreq() >> ((D1CorePrescTable[(RCC->CDCFGR1 & RCC_CDCFGR1_CDCPRE)>> RCC_CDCFGR1_CDCPRE_Pos]) & 0x1FU);
+#endif
+
+  /* Update the SystemD2Clock global variable */
+#if defined(RCC_D1CFGR_HPRE)
+  SystemD2Clock = (common_system_clock >> ((D1CorePrescTable[(RCC->D1CFGR & RCC_D1CFGR_HPRE)>> RCC_D1CFGR_HPRE_Pos]) & 0x1FU));
+ 8000a32:	4b0f      	ldr	r3, [pc, #60]	@ (8000a70 <HAL_Init+0x68>)
+ 8000a34:	699b      	ldr	r3, [r3, #24]
+ 8000a36:	f003 030f 	and.w	r3, r3, #15
+ 8000a3a:	4a0e      	ldr	r2, [pc, #56]	@ (8000a74 <HAL_Init+0x6c>)
+ 8000a3c:	5cd3      	ldrb	r3, [r2, r3]
+ 8000a3e:	f003 031f 	and.w	r3, r3, #31
+ 8000a42:	687a      	ldr	r2, [r7, #4]
+ 8000a44:	fa22 f303 	lsr.w	r3, r2, r3
+ 8000a48:	4a0b      	ldr	r2, [pc, #44]	@ (8000a78 <HAL_Init+0x70>)
+ 8000a4a:	6013      	str	r3, [r2, #0]
+#endif
+
+#if defined(DUAL_CORE) && defined(CORE_CM4)
+  SystemCoreClock = SystemD2Clock;
+#else
+  SystemCoreClock = common_system_clock;
+ 8000a4c:	4a0b      	ldr	r2, [pc, #44]	@ (8000a7c <HAL_Init+0x74>)
+ 8000a4e:	687b      	ldr	r3, [r7, #4]
+ 8000a50:	6013      	str	r3, [r2, #0]
+#endif /* DUAL_CORE && CORE_CM4 */
+
+  /* Use systick as time base source and configure 1ms tick (default clock after Reset is HSI) */
+  if(HAL_InitTick(TICK_INT_PRIORITY) != HAL_OK)
+ 8000a52:	200f      	movs	r0, #15
+ 8000a54:	f000 f87a 	bl	8000b4c <HAL_InitTick>
+ 8000a58:	4603      	mov	r3, r0
+ 8000a5a:	2b00      	cmp	r3, #0
+ 8000a5c:	d001      	beq.n	8000a62 <HAL_Init+0x5a>
+  {
+    return HAL_ERROR;
+ 8000a5e:	2301      	movs	r3, #1
+ 8000a60:	e002      	b.n	8000a68 <HAL_Init+0x60>
+  }
+
+  /* Init the low level hardware */
+  HAL_MspInit();
+ 8000a62:	f7ff fea3 	bl	80007ac <HAL_MspInit>
+
+  /* Return function status */
+  return HAL_OK;
+ 8000a66:	2300      	movs	r3, #0
+}
+ 8000a68:	4618      	mov	r0, r3
+ 8000a6a:	3708      	adds	r7, #8
+ 8000a6c:	46bd      	mov	sp, r7
+ 8000a6e:	bd80      	pop	{r7, pc}
+ 8000a70:	58024400 	.word	0x58024400
+ 8000a74:	0800199c 	.word	0x0800199c
+ 8000a78:	24000004 	.word	0x24000004
+ 8000a7c:	24000000 	.word	0x24000000
+
+08000a80 <HAL_DeInit>:
+  * @brief  This function de-Initializes common part of the HAL and stops the systick.
+  *         This function is optional.
+  * @retval HAL status
+  */
+HAL_StatusTypeDef HAL_DeInit(void)
+{
+ 8000a80:	b580      	push	{r7, lr}
+ 8000a82:	af00      	add	r7, sp, #0
+  /* Reset of all peripherals */
+  __HAL_RCC_AHB3_FORCE_RESET();
+ 8000a84:	4b26      	ldr	r3, [pc, #152]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000a86:	4a27      	ldr	r2, [pc, #156]	@ (8000b24 <HAL_DeInit+0xa4>)
+ 8000a88:	67da      	str	r2, [r3, #124]	@ 0x7c
+  __HAL_RCC_AHB3_RELEASE_RESET();
+ 8000a8a:	4b25      	ldr	r3, [pc, #148]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000a8c:	2200      	movs	r2, #0
+ 8000a8e:	67da      	str	r2, [r3, #124]	@ 0x7c
+
+  __HAL_RCC_AHB1_FORCE_RESET();
+ 8000a90:	4b23      	ldr	r3, [pc, #140]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000a92:	4a25      	ldr	r2, [pc, #148]	@ (8000b28 <HAL_DeInit+0xa8>)
+ 8000a94:	f8c3 2080 	str.w	r2, [r3, #128]	@ 0x80
+  __HAL_RCC_AHB1_RELEASE_RESET();
+ 8000a98:	4b21      	ldr	r3, [pc, #132]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000a9a:	2200      	movs	r2, #0
+ 8000a9c:	f8c3 2080 	str.w	r2, [r3, #128]	@ 0x80
+
+  __HAL_RCC_AHB2_FORCE_RESET();
+ 8000aa0:	4b1f      	ldr	r3, [pc, #124]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000aa2:	f240 2271 	movw	r2, #625	@ 0x271
+ 8000aa6:	f8c3 2084 	str.w	r2, [r3, #132]	@ 0x84
+  __HAL_RCC_AHB2_RELEASE_RESET();
+ 8000aaa:	4b1d      	ldr	r3, [pc, #116]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000aac:	2200      	movs	r2, #0
+ 8000aae:	f8c3 2084 	str.w	r2, [r3, #132]	@ 0x84
+
+  __HAL_RCC_AHB4_FORCE_RESET();
+ 8000ab2:	4b1b      	ldr	r3, [pc, #108]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000ab4:	4a1d      	ldr	r2, [pc, #116]	@ (8000b2c <HAL_DeInit+0xac>)
+ 8000ab6:	f8c3 2088 	str.w	r2, [r3, #136]	@ 0x88
+ __HAL_RCC_AHB4_RELEASE_RESET();
+ 8000aba:	4b19      	ldr	r3, [pc, #100]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000abc:	2200      	movs	r2, #0
+ 8000abe:	f8c3 2088 	str.w	r2, [r3, #136]	@ 0x88
+
+  __HAL_RCC_APB3_FORCE_RESET();
+ 8000ac2:	4b17      	ldr	r3, [pc, #92]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000ac4:	2218      	movs	r2, #24
+ 8000ac6:	f8c3 208c 	str.w	r2, [r3, #140]	@ 0x8c
+  __HAL_RCC_APB3_RELEASE_RESET();
+ 8000aca:	4b15      	ldr	r3, [pc, #84]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000acc:	2200      	movs	r2, #0
+ 8000ace:	f8c3 208c 	str.w	r2, [r3, #140]	@ 0x8c
+
+  __HAL_RCC_APB1L_FORCE_RESET();
+ 8000ad2:	4b13      	ldr	r3, [pc, #76]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000ad4:	4a16      	ldr	r2, [pc, #88]	@ (8000b30 <HAL_DeInit+0xb0>)
+ 8000ad6:	f8c3 2090 	str.w	r2, [r3, #144]	@ 0x90
+  __HAL_RCC_APB1L_RELEASE_RESET();
+ 8000ada:	4b11      	ldr	r3, [pc, #68]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000adc:	2200      	movs	r2, #0
+ 8000ade:	f8c3 2090 	str.w	r2, [r3, #144]	@ 0x90
+
+  __HAL_RCC_APB1H_FORCE_RESET();
+ 8000ae2:	4b0f      	ldr	r3, [pc, #60]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000ae4:	f44f 729b 	mov.w	r2, #310	@ 0x136
+ 8000ae8:	f8c3 2094 	str.w	r2, [r3, #148]	@ 0x94
+  __HAL_RCC_APB1H_RELEASE_RESET();
+ 8000aec:	4b0c      	ldr	r3, [pc, #48]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000aee:	2200      	movs	r2, #0
+ 8000af0:	f8c3 2094 	str.w	r2, [r3, #148]	@ 0x94
+
+   __HAL_RCC_APB2_FORCE_RESET();
+ 8000af4:	4b0a      	ldr	r3, [pc, #40]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000af6:	4a0f      	ldr	r2, [pc, #60]	@ (8000b34 <HAL_DeInit+0xb4>)
+ 8000af8:	f8c3 2098 	str.w	r2, [r3, #152]	@ 0x98
+   __HAL_RCC_APB2_RELEASE_RESET();
+ 8000afc:	4b08      	ldr	r3, [pc, #32]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000afe:	2200      	movs	r2, #0
+ 8000b00:	f8c3 2098 	str.w	r2, [r3, #152]	@ 0x98
+
+  __HAL_RCC_APB4_FORCE_RESET();
+ 8000b04:	4b06      	ldr	r3, [pc, #24]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000b06:	4a0c      	ldr	r2, [pc, #48]	@ (8000b38 <HAL_DeInit+0xb8>)
+ 8000b08:	f8c3 209c 	str.w	r2, [r3, #156]	@ 0x9c
+  __HAL_RCC_APB4_RELEASE_RESET();
+ 8000b0c:	4b04      	ldr	r3, [pc, #16]	@ (8000b20 <HAL_DeInit+0xa0>)
+ 8000b0e:	2200      	movs	r2, #0
+ 8000b10:	f8c3 209c 	str.w	r2, [r3, #156]	@ 0x9c
+
+  /* De-Init the low level hardware */
+  HAL_MspDeInit();
+ 8000b14:	f000 f812 	bl	8000b3c <HAL_MspDeInit>
+
+  /* Return function status */
+  return HAL_OK;
+ 8000b18:	2300      	movs	r3, #0
+}
+ 8000b1a:	4618      	mov	r0, r3
+ 8000b1c:	bd80      	pop	{r7, pc}
+ 8000b1e:	bf00      	nop
+ 8000b20:	58024400 	.word	0x58024400
+ 8000b24:	00015031 	.word	0x00015031
+ 8000b28:	0a00c023 	.word	0x0a00c023
+ 8000b2c:	032807ff 	.word	0x032807ff
+ 8000b30:	e8ffc3ff 	.word	0xe8ffc3ff
+ 8000b34:	31d73033 	.word	0x31d73033
+ 8000b38:	0020deaa 	.word	0x0020deaa
+
+08000b3c <HAL_MspDeInit>:
+/**
+  * @brief  DeInitializes the MSP.
+  * @retval None
+  */
+__weak void HAL_MspDeInit(void)
+{
+ 8000b3c:	b480      	push	{r7}
+ 8000b3e:	af00      	add	r7, sp, #0
+  /* NOTE : This function Should not be modified, when the callback is needed,
+            the HAL_MspDeInit could be implemented in the user file
+   */
+}
+ 8000b40:	bf00      	nop
+ 8000b42:	46bd      	mov	sp, r7
+ 8000b44:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000b48:	4770      	bx	lr
+	...
+
+08000b4c <HAL_InitTick>:
+  *       implementation  in user file.
+  * @param TickPriority: Tick interrupt priority.
+  * @retval HAL status
+  */
+__weak HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
+{
+ 8000b4c:	b580      	push	{r7, lr}
+ 8000b4e:	b082      	sub	sp, #8
+ 8000b50:	af00      	add	r7, sp, #0
+ 8000b52:	6078      	str	r0, [r7, #4]
+  /* Check uwTickFreq for MisraC 2012 (even if uwTickFreq is a enum type that don't take the value zero)*/
+  if((uint32_t)uwTickFreq == 0UL)
+ 8000b54:	4b15      	ldr	r3, [pc, #84]	@ (8000bac <HAL_InitTick+0x60>)
+ 8000b56:	781b      	ldrb	r3, [r3, #0]
+ 8000b58:	2b00      	cmp	r3, #0
+ 8000b5a:	d101      	bne.n	8000b60 <HAL_InitTick+0x14>
+  {
+    return HAL_ERROR;
+ 8000b5c:	2301      	movs	r3, #1
+ 8000b5e:	e021      	b.n	8000ba4 <HAL_InitTick+0x58>
+  }
+
+    /* Configure the SysTick to have interrupt in 1ms time basis*/
+    if (HAL_SYSTICK_Config(SystemCoreClock / (1000UL / (uint32_t)uwTickFreq)) > 0U)
+ 8000b60:	4b13      	ldr	r3, [pc, #76]	@ (8000bb0 <HAL_InitTick+0x64>)
+ 8000b62:	681a      	ldr	r2, [r3, #0]
+ 8000b64:	4b11      	ldr	r3, [pc, #68]	@ (8000bac <HAL_InitTick+0x60>)
+ 8000b66:	781b      	ldrb	r3, [r3, #0]
+ 8000b68:	4619      	mov	r1, r3
+ 8000b6a:	f44f 737a 	mov.w	r3, #1000	@ 0x3e8
+ 8000b6e:	fbb3 f3f1 	udiv	r3, r3, r1
+ 8000b72:	fbb2 f3f3 	udiv	r3, r2, r3
+ 8000b76:	4618      	mov	r0, r3
+ 8000b78:	f000 f925 	bl	8000dc6 <HAL_SYSTICK_Config>
+ 8000b7c:	4603      	mov	r3, r0
+ 8000b7e:	2b00      	cmp	r3, #0
+ 8000b80:	d001      	beq.n	8000b86 <HAL_InitTick+0x3a>
+    {
+      return HAL_ERROR;
+ 8000b82:	2301      	movs	r3, #1
+ 8000b84:	e00e      	b.n	8000ba4 <HAL_InitTick+0x58>
+    }
+
+  /* Configure the SysTick IRQ priority */
+  if (TickPriority < (1UL << __NVIC_PRIO_BITS))
+ 8000b86:	687b      	ldr	r3, [r7, #4]
+ 8000b88:	2b0f      	cmp	r3, #15
+ 8000b8a:	d80a      	bhi.n	8000ba2 <HAL_InitTick+0x56>
+  {
+    HAL_NVIC_SetPriority(SysTick_IRQn, TickPriority, 0U);
+ 8000b8c:	2200      	movs	r2, #0
+ 8000b8e:	6879      	ldr	r1, [r7, #4]
+ 8000b90:	f04f 30ff 	mov.w	r0, #4294967295	@ 0xffffffff
+ 8000b94:	f000 f8fd 	bl	8000d92 <HAL_NVIC_SetPriority>
+    uwTickPrio = TickPriority;
+ 8000b98:	4a06      	ldr	r2, [pc, #24]	@ (8000bb4 <HAL_InitTick+0x68>)
+ 8000b9a:	687b      	ldr	r3, [r7, #4]
+ 8000b9c:	6013      	str	r3, [r2, #0]
+  {
+    return HAL_ERROR;
+  }
+
+  /* Return function status */
+  return HAL_OK;
+ 8000b9e:	2300      	movs	r3, #0
+ 8000ba0:	e000      	b.n	8000ba4 <HAL_InitTick+0x58>
+    return HAL_ERROR;
+ 8000ba2:	2301      	movs	r3, #1
+}
+ 8000ba4:	4618      	mov	r0, r3
+ 8000ba6:	3708      	adds	r7, #8
+ 8000ba8:	46bd      	mov	sp, r7
+ 8000baa:	bd80      	pop	{r7, pc}
+ 8000bac:	2400000c 	.word	0x2400000c
+ 8000bb0:	24000000 	.word	0x24000000
+ 8000bb4:	24000008 	.word	0x24000008
+
+08000bb8 <HAL_IncTick>:
+ * @note This function is declared as __weak to be overwritten in case of other
+  *      implementations in user file.
+  * @retval None
+  */
+__weak void HAL_IncTick(void)
+{
+ 8000bb8:	b480      	push	{r7}
+ 8000bba:	af00      	add	r7, sp, #0
+  uwTick += (uint32_t)uwTickFreq;
+ 8000bbc:	4b06      	ldr	r3, [pc, #24]	@ (8000bd8 <HAL_IncTick+0x20>)
+ 8000bbe:	781b      	ldrb	r3, [r3, #0]
+ 8000bc0:	461a      	mov	r2, r3
+ 8000bc2:	4b06      	ldr	r3, [pc, #24]	@ (8000bdc <HAL_IncTick+0x24>)
+ 8000bc4:	681b      	ldr	r3, [r3, #0]
+ 8000bc6:	4413      	add	r3, r2
+ 8000bc8:	4a04      	ldr	r2, [pc, #16]	@ (8000bdc <HAL_IncTick+0x24>)
+ 8000bca:	6013      	str	r3, [r2, #0]
+}
+ 8000bcc:	bf00      	nop
+ 8000bce:	46bd      	mov	sp, r7
+ 8000bd0:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000bd4:	4770      	bx	lr
+ 8000bd6:	bf00      	nop
+ 8000bd8:	2400000c 	.word	0x2400000c
+ 8000bdc:	2400002c 	.word	0x2400002c
+
+08000be0 <HAL_GetTick>:
+  * @note This function is declared as __weak to be overwritten in case of other
+  *       implementations in user file.
+  * @retval tick value
+  */
+__weak uint32_t HAL_GetTick(void)
+{
+ 8000be0:	b480      	push	{r7}
+ 8000be2:	af00      	add	r7, sp, #0
+  return uwTick;
+ 8000be4:	4b03      	ldr	r3, [pc, #12]	@ (8000bf4 <HAL_GetTick+0x14>)
+ 8000be6:	681b      	ldr	r3, [r3, #0]
+}
+ 8000be8:	4618      	mov	r0, r3
+ 8000bea:	46bd      	mov	sp, r7
+ 8000bec:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000bf0:	4770      	bx	lr
+ 8000bf2:	bf00      	nop
+ 8000bf4:	2400002c 	.word	0x2400002c
+
+08000bf8 <HAL_SuspendTick>:
+  * @note This function is declared as __weak to be overwritten in case of other
+  *       implementations in user file.
+  * @retval None
+  */
+__weak void HAL_SuspendTick(void)
+{
+ 8000bf8:	b480      	push	{r7}
+ 8000bfa:	af00      	add	r7, sp, #0
+  /* Disable SysTick Interrupt */
+  SysTick->CTRL &= ~SysTick_CTRL_TICKINT_Msk;
+ 8000bfc:	4b05      	ldr	r3, [pc, #20]	@ (8000c14 <HAL_SuspendTick+0x1c>)
+ 8000bfe:	681b      	ldr	r3, [r3, #0]
+ 8000c00:	4a04      	ldr	r2, [pc, #16]	@ (8000c14 <HAL_SuspendTick+0x1c>)
+ 8000c02:	f023 0302 	bic.w	r3, r3, #2
+ 8000c06:	6013      	str	r3, [r2, #0]
+}
+ 8000c08:	bf00      	nop
+ 8000c0a:	46bd      	mov	sp, r7
+ 8000c0c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000c10:	4770      	bx	lr
+ 8000c12:	bf00      	nop
+ 8000c14:	e000e010 	.word	0xe000e010
+
+08000c18 <__NVIC_SetPriorityGrouping>:
+           In case of a conflict between priority grouping and available
+           priority bits (__NVIC_PRIO_BITS), the smallest possible priority group is set.
+  \param [in]      PriorityGroup  Priority grouping field.
+ */
+__STATIC_INLINE void __NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
+{
+ 8000c18:	b480      	push	{r7}
+ 8000c1a:	b085      	sub	sp, #20
+ 8000c1c:	af00      	add	r7, sp, #0
+ 8000c1e:	6078      	str	r0, [r7, #4]
+  uint32_t reg_value;
+  uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);             /* only values 0..7 are used          */
+ 8000c20:	687b      	ldr	r3, [r7, #4]
+ 8000c22:	f003 0307 	and.w	r3, r3, #7
+ 8000c26:	60fb      	str	r3, [r7, #12]
+
+  reg_value  =  SCB->AIRCR;                                                   /* read old register configuration    */
+ 8000c28:	4b0b      	ldr	r3, [pc, #44]	@ (8000c58 <__NVIC_SetPriorityGrouping+0x40>)
+ 8000c2a:	68db      	ldr	r3, [r3, #12]
+ 8000c2c:	60bb      	str	r3, [r7, #8]
+  reg_value &= ~((uint32_t)(SCB_AIRCR_VECTKEY_Msk | SCB_AIRCR_PRIGROUP_Msk)); /* clear bits to change               */
+ 8000c2e:	68ba      	ldr	r2, [r7, #8]
+ 8000c30:	f64f 03ff 	movw	r3, #63743	@ 0xf8ff
+ 8000c34:	4013      	ands	r3, r2
+ 8000c36:	60bb      	str	r3, [r7, #8]
+  reg_value  =  (reg_value                                   |
+                ((uint32_t)0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+                (PriorityGroupTmp << SCB_AIRCR_PRIGROUP_Pos)  );              /* Insert write key and priority group */
+ 8000c38:	68fb      	ldr	r3, [r7, #12]
+ 8000c3a:	021a      	lsls	r2, r3, #8
+                ((uint32_t)0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+ 8000c3c:	68bb      	ldr	r3, [r7, #8]
+ 8000c3e:	431a      	orrs	r2, r3
+  reg_value  =  (reg_value                                   |
+ 8000c40:	4b06      	ldr	r3, [pc, #24]	@ (8000c5c <__NVIC_SetPriorityGrouping+0x44>)
+ 8000c42:	4313      	orrs	r3, r2
+ 8000c44:	60bb      	str	r3, [r7, #8]
+  SCB->AIRCR =  reg_value;
+ 8000c46:	4a04      	ldr	r2, [pc, #16]	@ (8000c58 <__NVIC_SetPriorityGrouping+0x40>)
+ 8000c48:	68bb      	ldr	r3, [r7, #8]
+ 8000c4a:	60d3      	str	r3, [r2, #12]
+}
+ 8000c4c:	bf00      	nop
+ 8000c4e:	3714      	adds	r7, #20
+ 8000c50:	46bd      	mov	sp, r7
+ 8000c52:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000c56:	4770      	bx	lr
+ 8000c58:	e000ed00 	.word	0xe000ed00
+ 8000c5c:	05fa0000 	.word	0x05fa0000
+
+08000c60 <__NVIC_GetPriorityGrouping>:
+  \brief   Get Priority Grouping
+  \details Reads the priority grouping field from the NVIC Interrupt Controller.
+  \return                Priority grouping field (SCB->AIRCR [10:8] PRIGROUP field).
+ */
+__STATIC_INLINE uint32_t __NVIC_GetPriorityGrouping(void)
+{
+ 8000c60:	b480      	push	{r7}
+ 8000c62:	af00      	add	r7, sp, #0
+  return ((uint32_t)((SCB->AIRCR & SCB_AIRCR_PRIGROUP_Msk) >> SCB_AIRCR_PRIGROUP_Pos));
+ 8000c64:	4b04      	ldr	r3, [pc, #16]	@ (8000c78 <__NVIC_GetPriorityGrouping+0x18>)
+ 8000c66:	68db      	ldr	r3, [r3, #12]
+ 8000c68:	0a1b      	lsrs	r3, r3, #8
+ 8000c6a:	f003 0307 	and.w	r3, r3, #7
+}
+ 8000c6e:	4618      	mov	r0, r3
+ 8000c70:	46bd      	mov	sp, r7
+ 8000c72:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000c76:	4770      	bx	lr
+ 8000c78:	e000ed00 	.word	0xe000ed00
+
+08000c7c <__NVIC_SetPriority>:
+  \param [in]      IRQn  Interrupt number.
+  \param [in]  priority  Priority to set.
+  \note    The priority cannot be set for every processor exception.
+ */
+__STATIC_INLINE void __NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
+{
+ 8000c7c:	b480      	push	{r7}
+ 8000c7e:	b083      	sub	sp, #12
+ 8000c80:	af00      	add	r7, sp, #0
+ 8000c82:	4603      	mov	r3, r0
+ 8000c84:	6039      	str	r1, [r7, #0]
+ 8000c86:	80fb      	strh	r3, [r7, #6]
+  if ((int32_t)(IRQn) >= 0)
+ 8000c88:	f9b7 3006 	ldrsh.w	r3, [r7, #6]
+ 8000c8c:	2b00      	cmp	r3, #0
+ 8000c8e:	db0a      	blt.n	8000ca6 <__NVIC_SetPriority+0x2a>
+  {
+    NVIC->IP[((uint32_t)IRQn)]                = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+ 8000c90:	683b      	ldr	r3, [r7, #0]
+ 8000c92:	b2da      	uxtb	r2, r3
+ 8000c94:	490c      	ldr	r1, [pc, #48]	@ (8000cc8 <__NVIC_SetPriority+0x4c>)
+ 8000c96:	f9b7 3006 	ldrsh.w	r3, [r7, #6]
+ 8000c9a:	0112      	lsls	r2, r2, #4
+ 8000c9c:	b2d2      	uxtb	r2, r2
+ 8000c9e:	440b      	add	r3, r1
+ 8000ca0:	f883 2300 	strb.w	r2, [r3, #768]	@ 0x300
+  }
+  else
+  {
+    SCB->SHPR[(((uint32_t)IRQn) & 0xFUL)-4UL] = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+  }
+}
+ 8000ca4:	e00a      	b.n	8000cbc <__NVIC_SetPriority+0x40>
+    SCB->SHPR[(((uint32_t)IRQn) & 0xFUL)-4UL] = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+ 8000ca6:	683b      	ldr	r3, [r7, #0]
+ 8000ca8:	b2da      	uxtb	r2, r3
+ 8000caa:	4908      	ldr	r1, [pc, #32]	@ (8000ccc <__NVIC_SetPriority+0x50>)
+ 8000cac:	88fb      	ldrh	r3, [r7, #6]
+ 8000cae:	f003 030f 	and.w	r3, r3, #15
+ 8000cb2:	3b04      	subs	r3, #4
+ 8000cb4:	0112      	lsls	r2, r2, #4
+ 8000cb6:	b2d2      	uxtb	r2, r2
+ 8000cb8:	440b      	add	r3, r1
+ 8000cba:	761a      	strb	r2, [r3, #24]
+}
+ 8000cbc:	bf00      	nop
+ 8000cbe:	370c      	adds	r7, #12
+ 8000cc0:	46bd      	mov	sp, r7
+ 8000cc2:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000cc6:	4770      	bx	lr
+ 8000cc8:	e000e100 	.word	0xe000e100
+ 8000ccc:	e000ed00 	.word	0xe000ed00
+
+08000cd0 <NVIC_EncodePriority>:
+  \param [in]   PreemptPriority  Preemptive priority value (starting from 0).
+  \param [in]       SubPriority  Subpriority value (starting from 0).
+  \return                        Encoded priority. Value can be used in the function \ref NVIC_SetPriority().
+ */
+__STATIC_INLINE uint32_t NVIC_EncodePriority (uint32_t PriorityGroup, uint32_t PreemptPriority, uint32_t SubPriority)
+{
+ 8000cd0:	b480      	push	{r7}
+ 8000cd2:	b089      	sub	sp, #36	@ 0x24
+ 8000cd4:	af00      	add	r7, sp, #0
+ 8000cd6:	60f8      	str	r0, [r7, #12]
+ 8000cd8:	60b9      	str	r1, [r7, #8]
+ 8000cda:	607a      	str	r2, [r7, #4]
+  uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);   /* only values 0..7 are used          */
+ 8000cdc:	68fb      	ldr	r3, [r7, #12]
+ 8000cde:	f003 0307 	and.w	r3, r3, #7
+ 8000ce2:	61fb      	str	r3, [r7, #28]
+  uint32_t PreemptPriorityBits;
+  uint32_t SubPriorityBits;
+
+  PreemptPriorityBits = ((7UL - PriorityGroupTmp) > (uint32_t)(__NVIC_PRIO_BITS)) ? (uint32_t)(__NVIC_PRIO_BITS) : (uint32_t)(7UL - PriorityGroupTmp);
+ 8000ce4:	69fb      	ldr	r3, [r7, #28]
+ 8000ce6:	f1c3 0307 	rsb	r3, r3, #7
+ 8000cea:	2b04      	cmp	r3, #4
+ 8000cec:	bf28      	it	cs
+ 8000cee:	2304      	movcs	r3, #4
+ 8000cf0:	61bb      	str	r3, [r7, #24]
+  SubPriorityBits     = ((PriorityGroupTmp + (uint32_t)(__NVIC_PRIO_BITS)) < (uint32_t)7UL) ? (uint32_t)0UL : (uint32_t)((PriorityGroupTmp - 7UL) + (uint32_t)(__NVIC_PRIO_BITS));
+ 8000cf2:	69fb      	ldr	r3, [r7, #28]
+ 8000cf4:	3304      	adds	r3, #4
+ 8000cf6:	2b06      	cmp	r3, #6
+ 8000cf8:	d902      	bls.n	8000d00 <NVIC_EncodePriority+0x30>
+ 8000cfa:	69fb      	ldr	r3, [r7, #28]
+ 8000cfc:	3b03      	subs	r3, #3
+ 8000cfe:	e000      	b.n	8000d02 <NVIC_EncodePriority+0x32>
+ 8000d00:	2300      	movs	r3, #0
+ 8000d02:	617b      	str	r3, [r7, #20]
+
+  return (
+           ((PreemptPriority & (uint32_t)((1UL << (PreemptPriorityBits)) - 1UL)) << SubPriorityBits) |
+ 8000d04:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 8000d08:	69bb      	ldr	r3, [r7, #24]
+ 8000d0a:	fa02 f303 	lsl.w	r3, r2, r3
+ 8000d0e:	43da      	mvns	r2, r3
+ 8000d10:	68bb      	ldr	r3, [r7, #8]
+ 8000d12:	401a      	ands	r2, r3
+ 8000d14:	697b      	ldr	r3, [r7, #20]
+ 8000d16:	409a      	lsls	r2, r3
+           ((SubPriority     & (uint32_t)((1UL << (SubPriorityBits    )) - 1UL)))
+ 8000d18:	f04f 31ff 	mov.w	r1, #4294967295	@ 0xffffffff
+ 8000d1c:	697b      	ldr	r3, [r7, #20]
+ 8000d1e:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000d22:	43d9      	mvns	r1, r3
+ 8000d24:	687b      	ldr	r3, [r7, #4]
+ 8000d26:	400b      	ands	r3, r1
+           ((PreemptPriority & (uint32_t)((1UL << (PreemptPriorityBits)) - 1UL)) << SubPriorityBits) |
+ 8000d28:	4313      	orrs	r3, r2
+         );
+}
+ 8000d2a:	4618      	mov	r0, r3
+ 8000d2c:	3724      	adds	r7, #36	@ 0x24
+ 8000d2e:	46bd      	mov	sp, r7
+ 8000d30:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000d34:	4770      	bx	lr
+	...
+
+08000d38 <SysTick_Config>:
+  \note    When the variable <b>__Vendor_SysTickConfig</b> is set to 1, then the
+           function <b>SysTick_Config</b> is not included. In this case, the file <b><i>device</i>.h</b>
+           must contain a vendor-specific implementation of this function.
+ */
+__STATIC_INLINE uint32_t SysTick_Config(uint32_t ticks)
+{
+ 8000d38:	b580      	push	{r7, lr}
+ 8000d3a:	b082      	sub	sp, #8
+ 8000d3c:	af00      	add	r7, sp, #0
+ 8000d3e:	6078      	str	r0, [r7, #4]
+  if ((ticks - 1UL) > SysTick_LOAD_RELOAD_Msk)
+ 8000d40:	687b      	ldr	r3, [r7, #4]
+ 8000d42:	3b01      	subs	r3, #1
+ 8000d44:	f1b3 7f80 	cmp.w	r3, #16777216	@ 0x1000000
+ 8000d48:	d301      	bcc.n	8000d4e <SysTick_Config+0x16>
+  {
+    return (1UL);                                                   /* Reload value impossible */
+ 8000d4a:	2301      	movs	r3, #1
+ 8000d4c:	e00f      	b.n	8000d6e <SysTick_Config+0x36>
+  }
+
+  SysTick->LOAD  = (uint32_t)(ticks - 1UL);                         /* set reload register */
+ 8000d4e:	4a0a      	ldr	r2, [pc, #40]	@ (8000d78 <SysTick_Config+0x40>)
+ 8000d50:	687b      	ldr	r3, [r7, #4]
+ 8000d52:	3b01      	subs	r3, #1
+ 8000d54:	6053      	str	r3, [r2, #4]
+  NVIC_SetPriority (SysTick_IRQn, (1UL << __NVIC_PRIO_BITS) - 1UL); /* set Priority for Systick Interrupt */
+ 8000d56:	210f      	movs	r1, #15
+ 8000d58:	f04f 30ff 	mov.w	r0, #4294967295	@ 0xffffffff
+ 8000d5c:	f7ff ff8e 	bl	8000c7c <__NVIC_SetPriority>
+  SysTick->VAL   = 0UL;                                             /* Load the SysTick Counter Value */
+ 8000d60:	4b05      	ldr	r3, [pc, #20]	@ (8000d78 <SysTick_Config+0x40>)
+ 8000d62:	2200      	movs	r2, #0
+ 8000d64:	609a      	str	r2, [r3, #8]
+  SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk |
+ 8000d66:	4b04      	ldr	r3, [pc, #16]	@ (8000d78 <SysTick_Config+0x40>)
+ 8000d68:	2207      	movs	r2, #7
+ 8000d6a:	601a      	str	r2, [r3, #0]
+                   SysTick_CTRL_TICKINT_Msk   |
+                   SysTick_CTRL_ENABLE_Msk;                         /* Enable SysTick IRQ and SysTick Timer */
+  return (0UL);                                                     /* Function successful */
+ 8000d6c:	2300      	movs	r3, #0
+}
+ 8000d6e:	4618      	mov	r0, r3
+ 8000d70:	3708      	adds	r7, #8
+ 8000d72:	46bd      	mov	sp, r7
+ 8000d74:	bd80      	pop	{r7, pc}
+ 8000d76:	bf00      	nop
+ 8000d78:	e000e010 	.word	0xe000e010
+
+08000d7c <HAL_NVIC_SetPriorityGrouping>:
+  * @note   When the NVIC_PriorityGroup_0 is selected, IRQ preemption is no more possible.
+  *         The pending IRQ priority will be managed only by the subpriority.
+  * @retval None
+  */
+void HAL_NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
+{
+ 8000d7c:	b580      	push	{r7, lr}
+ 8000d7e:	b082      	sub	sp, #8
+ 8000d80:	af00      	add	r7, sp, #0
+ 8000d82:	6078      	str	r0, [r7, #4]
+  /* Check the parameters */
+  assert_param(IS_NVIC_PRIORITY_GROUP(PriorityGroup));
+
+  /* Set the PRIGROUP[10:8] bits according to the PriorityGroup parameter value */
+  NVIC_SetPriorityGrouping(PriorityGroup);
+ 8000d84:	6878      	ldr	r0, [r7, #4]
+ 8000d86:	f7ff ff47 	bl	8000c18 <__NVIC_SetPriorityGrouping>
+}
+ 8000d8a:	bf00      	nop
+ 8000d8c:	3708      	adds	r7, #8
+ 8000d8e:	46bd      	mov	sp, r7
+ 8000d90:	bd80      	pop	{r7, pc}
+
+08000d92 <HAL_NVIC_SetPriority>:
+  *         This parameter can be a value between 0 and 15
+  *         A lower priority value indicates a higher priority.
+  * @retval None
+  */
+void HAL_NVIC_SetPriority(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority)
+{
+ 8000d92:	b580      	push	{r7, lr}
+ 8000d94:	b086      	sub	sp, #24
+ 8000d96:	af00      	add	r7, sp, #0
+ 8000d98:	4603      	mov	r3, r0
+ 8000d9a:	60b9      	str	r1, [r7, #8]
+ 8000d9c:	607a      	str	r2, [r7, #4]
+ 8000d9e:	81fb      	strh	r3, [r7, #14]
+
+  /* Check the parameters */
+  assert_param(IS_NVIC_SUB_PRIORITY(SubPriority));
+  assert_param(IS_NVIC_PREEMPTION_PRIORITY(PreemptPriority));
+
+  prioritygroup = NVIC_GetPriorityGrouping();
+ 8000da0:	f7ff ff5e 	bl	8000c60 <__NVIC_GetPriorityGrouping>
+ 8000da4:	6178      	str	r0, [r7, #20]
+
+  NVIC_SetPriority(IRQn, NVIC_EncodePriority(prioritygroup, PreemptPriority, SubPriority));
+ 8000da6:	687a      	ldr	r2, [r7, #4]
+ 8000da8:	68b9      	ldr	r1, [r7, #8]
+ 8000daa:	6978      	ldr	r0, [r7, #20]
+ 8000dac:	f7ff ff90 	bl	8000cd0 <NVIC_EncodePriority>
+ 8000db0:	4602      	mov	r2, r0
+ 8000db2:	f9b7 300e 	ldrsh.w	r3, [r7, #14]
+ 8000db6:	4611      	mov	r1, r2
+ 8000db8:	4618      	mov	r0, r3
+ 8000dba:	f7ff ff5f 	bl	8000c7c <__NVIC_SetPriority>
+}
+ 8000dbe:	bf00      	nop
+ 8000dc0:	3718      	adds	r7, #24
+ 8000dc2:	46bd      	mov	sp, r7
+ 8000dc4:	bd80      	pop	{r7, pc}
+
+08000dc6 <HAL_SYSTICK_Config>:
+  * @param  TicksNumb Specifies the ticks Number of ticks between two interrupts.
+  * @retval status   - 0  Function succeeded.
+  *                  - 1  Function failed.
+  */
+uint32_t HAL_SYSTICK_Config(uint32_t TicksNumb)
+{
+ 8000dc6:	b580      	push	{r7, lr}
+ 8000dc8:	b082      	sub	sp, #8
+ 8000dca:	af00      	add	r7, sp, #0
+ 8000dcc:	6078      	str	r0, [r7, #4]
+   return SysTick_Config(TicksNumb);
+ 8000dce:	6878      	ldr	r0, [r7, #4]
+ 8000dd0:	f7ff ffb2 	bl	8000d38 <SysTick_Config>
+ 8000dd4:	4603      	mov	r3, r0
+}
+ 8000dd6:	4618      	mov	r0, r3
+ 8000dd8:	3708      	adds	r7, #8
+ 8000dda:	46bd      	mov	sp, r7
+ 8000ddc:	bd80      	pop	{r7, pc}
+	...
+
+08000de0 <HAL_FLASH_Program>:
+  *         This parameter shall be 32-bit aligned
+  *
+  * @retval HAL_StatusTypeDef HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Program(uint32_t TypeProgram, uint32_t FlashAddress, uint32_t DataAddress)
+{
+ 8000de0:	b580      	push	{r7, lr}
+ 8000de2:	b08a      	sub	sp, #40	@ 0x28
+ 8000de4:	af00      	add	r7, sp, #0
+ 8000de6:	60f8      	str	r0, [r7, #12]
+ 8000de8:	60b9      	str	r1, [r7, #8]
+ 8000dea:	607a      	str	r2, [r7, #4]
+  HAL_StatusTypeDef status;
+  __IO uint32_t *dest_addr = (__IO uint32_t *)FlashAddress;
+ 8000dec:	68bb      	ldr	r3, [r7, #8]
+ 8000dee:	623b      	str	r3, [r7, #32]
+  __IO uint32_t *src_addr = (__IO uint32_t*)DataAddress;
+ 8000df0:	687b      	ldr	r3, [r7, #4]
+ 8000df2:	61fb      	str	r3, [r7, #28]
+  uint32_t bank;
+  uint8_t row_index = FLASH_NB_32BITWORD_IN_FLASHWORD;
+ 8000df4:	2308      	movs	r3, #8
+ 8000df6:	75fb      	strb	r3, [r7, #23]
+  /* Check the parameters */
+  assert_param(IS_FLASH_TYPEPROGRAM(TypeProgram));
+  assert_param(IS_FLASH_PROGRAM_ADDRESS(FlashAddress));
+
+  /* Process Locked */
+  __HAL_LOCK(&pFlash);
+ 8000df8:	4b40      	ldr	r3, [pc, #256]	@ (8000efc <HAL_FLASH_Program+0x11c>)
+ 8000dfa:	7d1b      	ldrb	r3, [r3, #20]
+ 8000dfc:	2b01      	cmp	r3, #1
+ 8000dfe:	d101      	bne.n	8000e04 <HAL_FLASH_Program+0x24>
+ 8000e00:	2302      	movs	r3, #2
+ 8000e02:	e076      	b.n	8000ef2 <HAL_FLASH_Program+0x112>
+ 8000e04:	4b3d      	ldr	r3, [pc, #244]	@ (8000efc <HAL_FLASH_Program+0x11c>)
+ 8000e06:	2201      	movs	r2, #1
+ 8000e08:	751a      	strb	r2, [r3, #20]
+
+#if defined (FLASH_OPTCR_PG_OTP)
+  if((IS_FLASH_PROGRAM_ADDRESS_BANK1(FlashAddress)) || (IS_FLASH_PROGRAM_ADDRESS_OTP(FlashAddress)))
+#else
+  if(IS_FLASH_PROGRAM_ADDRESS_BANK1(FlashAddress))
+ 8000e0a:	68bb      	ldr	r3, [r7, #8]
+ 8000e0c:	f1b3 6f00 	cmp.w	r3, #134217728	@ 0x8000000
+ 8000e10:	d306      	bcc.n	8000e20 <HAL_FLASH_Program+0x40>
+ 8000e12:	68bb      	ldr	r3, [r7, #8]
+ 8000e14:	f1b3 6f01 	cmp.w	r3, #135266304	@ 0x8100000
+ 8000e18:	d202      	bcs.n	8000e20 <HAL_FLASH_Program+0x40>
+#endif /* FLASH_OPTCR_PG_OTP */
+  {
+    bank = FLASH_BANK_1;
+ 8000e1a:	2301      	movs	r3, #1
+ 8000e1c:	61bb      	str	r3, [r7, #24]
+    /* Prevent unused argument(s) compilation warning */
+    UNUSED(TypeProgram);
+ 8000e1e:	e00c      	b.n	8000e3a <HAL_FLASH_Program+0x5a>
+  }
+#if defined (DUAL_BANK)
+  else if(IS_FLASH_PROGRAM_ADDRESS_BANK2(FlashAddress))
+ 8000e20:	68bb      	ldr	r3, [r7, #8]
+ 8000e22:	f1b3 6f01 	cmp.w	r3, #135266304	@ 0x8100000
+ 8000e26:	d306      	bcc.n	8000e36 <HAL_FLASH_Program+0x56>
+ 8000e28:	68bb      	ldr	r3, [r7, #8]
+ 8000e2a:	f1b3 6f02 	cmp.w	r3, #136314880	@ 0x8200000
+ 8000e2e:	d202      	bcs.n	8000e36 <HAL_FLASH_Program+0x56>
+  {
+    bank = FLASH_BANK_2;
+ 8000e30:	2302      	movs	r3, #2
+ 8000e32:	61bb      	str	r3, [r7, #24]
+ 8000e34:	e001      	b.n	8000e3a <HAL_FLASH_Program+0x5a>
+  }
+#endif /* DUAL_BANK */
+  else
+  {
+    return HAL_ERROR;
+ 8000e36:	2301      	movs	r3, #1
+ 8000e38:	e05b      	b.n	8000ef2 <HAL_FLASH_Program+0x112>
+  }
+
+  /* Reset error code */
+  pFlash.ErrorCode = HAL_FLASH_ERROR_NONE;
+ 8000e3a:	4b30      	ldr	r3, [pc, #192]	@ (8000efc <HAL_FLASH_Program+0x11c>)
+ 8000e3c:	2200      	movs	r2, #0
+ 8000e3e:	619a      	str	r2, [r3, #24]
+
+  /* Wait for last operation to be completed */
+  status = FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, bank);
+ 8000e40:	69b9      	ldr	r1, [r7, #24]
+ 8000e42:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8000e46:	f000 f8c1 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 8000e4a:	4603      	mov	r3, r0
+ 8000e4c:	f887 3027 	strb.w	r3, [r7, #39]	@ 0x27
+
+  if(status == HAL_OK)
+ 8000e50:	f897 3027 	ldrb.w	r3, [r7, #39]	@ 0x27
+ 8000e54:	2b00      	cmp	r3, #0
+ 8000e56:	d147      	bne.n	8000ee8 <HAL_FLASH_Program+0x108>
+  {
+#if defined (DUAL_BANK)
+    if(bank == FLASH_BANK_1)
+ 8000e58:	69bb      	ldr	r3, [r7, #24]
+ 8000e5a:	2b01      	cmp	r3, #1
+ 8000e5c:	d106      	bne.n	8000e6c <HAL_FLASH_Program+0x8c>
+      }
+      else
+#endif /* FLASH_OPTCR_PG_OTP */
+      {
+        /* Set PG bit */
+        SET_BIT(FLASH->CR1, FLASH_CR_PG);
+ 8000e5e:	4b28      	ldr	r3, [pc, #160]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000e60:	68db      	ldr	r3, [r3, #12]
+ 8000e62:	4a27      	ldr	r2, [pc, #156]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000e64:	f043 0302 	orr.w	r3, r3, #2
+ 8000e68:	60d3      	str	r3, [r2, #12]
+ 8000e6a:	e007      	b.n	8000e7c <HAL_FLASH_Program+0x9c>
+      }
+    }
+    else
+    {
+      /* Set PG bit */
+      SET_BIT(FLASH->CR2, FLASH_CR_PG);
+ 8000e6c:	4b24      	ldr	r3, [pc, #144]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000e6e:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000e72:	4a23      	ldr	r2, [pc, #140]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000e74:	f043 0302 	orr.w	r3, r3, #2
+ 8000e78:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+  __ASM volatile ("isb 0xF":::"memory");
+ 8000e7c:	f3bf 8f6f 	isb	sy
+}
+ 8000e80:	bf00      	nop
+  __ASM volatile ("dsb 0xF":::"memory");
+ 8000e82:	f3bf 8f4f 	dsb	sy
+}
+ 8000e86:	bf00      	nop
+#endif /* FLASH_OPTCR_PG_OTP */
+    {
+      /* Program the flash word */
+      do
+      {
+        *dest_addr = *src_addr;
+ 8000e88:	69fb      	ldr	r3, [r7, #28]
+ 8000e8a:	681a      	ldr	r2, [r3, #0]
+ 8000e8c:	6a3b      	ldr	r3, [r7, #32]
+ 8000e8e:	601a      	str	r2, [r3, #0]
+        dest_addr++;
+ 8000e90:	6a3b      	ldr	r3, [r7, #32]
+ 8000e92:	3304      	adds	r3, #4
+ 8000e94:	623b      	str	r3, [r7, #32]
+        src_addr++;
+ 8000e96:	69fb      	ldr	r3, [r7, #28]
+ 8000e98:	3304      	adds	r3, #4
+ 8000e9a:	61fb      	str	r3, [r7, #28]
+        row_index--;
+ 8000e9c:	7dfb      	ldrb	r3, [r7, #23]
+ 8000e9e:	3b01      	subs	r3, #1
+ 8000ea0:	75fb      	strb	r3, [r7, #23]
+     } while (row_index != 0U);
+ 8000ea2:	7dfb      	ldrb	r3, [r7, #23]
+ 8000ea4:	2b00      	cmp	r3, #0
+ 8000ea6:	d1ef      	bne.n	8000e88 <HAL_FLASH_Program+0xa8>
+  __ASM volatile ("isb 0xF":::"memory");
+ 8000ea8:	f3bf 8f6f 	isb	sy
+}
+ 8000eac:	bf00      	nop
+  __ASM volatile ("dsb 0xF":::"memory");
+ 8000eae:	f3bf 8f4f 	dsb	sy
+}
+ 8000eb2:	bf00      	nop
+
+    __ISB();
+    __DSB();
+
+    /* Wait for last operation to be completed */
+    status = FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, bank);
+ 8000eb4:	69b9      	ldr	r1, [r7, #24]
+ 8000eb6:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8000eba:	f000 f887 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 8000ebe:	4603      	mov	r3, r0
+ 8000ec0:	f887 3027 	strb.w	r3, [r7, #39]	@ 0x27
+      CLEAR_BIT(FLASH->OPTCR, FLASH_OPTCR_PG_OTP);
+    }
+    else
+#endif /* FLASH_OPTCR_PG_OTP */
+    {
+      if(bank == FLASH_BANK_1)
+ 8000ec4:	69bb      	ldr	r3, [r7, #24]
+ 8000ec6:	2b01      	cmp	r3, #1
+ 8000ec8:	d106      	bne.n	8000ed8 <HAL_FLASH_Program+0xf8>
+      {
+        /* If the program operation is completed, disable the PG */
+        CLEAR_BIT(FLASH->CR1, FLASH_CR_PG);
+ 8000eca:	4b0d      	ldr	r3, [pc, #52]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000ecc:	68db      	ldr	r3, [r3, #12]
+ 8000ece:	4a0c      	ldr	r2, [pc, #48]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000ed0:	f023 0302 	bic.w	r3, r3, #2
+ 8000ed4:	60d3      	str	r3, [r2, #12]
+ 8000ed6:	e007      	b.n	8000ee8 <HAL_FLASH_Program+0x108>
+      }
+      else
+      {
+        /* If the program operation is completed, disable the PG */
+        CLEAR_BIT(FLASH->CR2, FLASH_CR_PG);
+ 8000ed8:	4b09      	ldr	r3, [pc, #36]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000eda:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000ede:	4a08      	ldr	r2, [pc, #32]	@ (8000f00 <HAL_FLASH_Program+0x120>)
+ 8000ee0:	f023 0302 	bic.w	r3, r3, #2
+ 8000ee4:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+    }
+#endif /* DUAL_BANK */
+  }
+
+  /* Process Unlocked */
+  __HAL_UNLOCK(&pFlash);
+ 8000ee8:	4b04      	ldr	r3, [pc, #16]	@ (8000efc <HAL_FLASH_Program+0x11c>)
+ 8000eea:	2200      	movs	r2, #0
+ 8000eec:	751a      	strb	r2, [r3, #20]
+
+  return status;
+ 8000eee:	f897 3027 	ldrb.w	r3, [r7, #39]	@ 0x27
+}
+ 8000ef2:	4618      	mov	r0, r3
+ 8000ef4:	3728      	adds	r7, #40	@ 0x28
+ 8000ef6:	46bd      	mov	sp, r7
+ 8000ef8:	bd80      	pop	{r7, pc}
+ 8000efa:	bf00      	nop
+ 8000efc:	24000030 	.word	0x24000030
+ 8000f00:	52002000 	.word	0x52002000
+
+08000f04 <HAL_FLASH_Unlock>:
+/**
+  * @brief  Unlock the FLASH control registers access
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Unlock(void)
+{
+ 8000f04:	b480      	push	{r7}
+ 8000f06:	af00      	add	r7, sp, #0
+  if(READ_BIT(FLASH->CR1, FLASH_CR_LOCK) != 0U)
+ 8000f08:	4b18      	ldr	r3, [pc, #96]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f0a:	68db      	ldr	r3, [r3, #12]
+ 8000f0c:	f003 0301 	and.w	r3, r3, #1
+ 8000f10:	2b00      	cmp	r3, #0
+ 8000f12:	d00d      	beq.n	8000f30 <HAL_FLASH_Unlock+0x2c>
+  {
+    /* Authorize the FLASH Bank1 Registers access */
+    WRITE_REG(FLASH->KEYR1, FLASH_KEY1);
+ 8000f14:	4b15      	ldr	r3, [pc, #84]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f16:	4a16      	ldr	r2, [pc, #88]	@ (8000f70 <HAL_FLASH_Unlock+0x6c>)
+ 8000f18:	605a      	str	r2, [r3, #4]
+    WRITE_REG(FLASH->KEYR1, FLASH_KEY2);
+ 8000f1a:	4b14      	ldr	r3, [pc, #80]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f1c:	4a15      	ldr	r2, [pc, #84]	@ (8000f74 <HAL_FLASH_Unlock+0x70>)
+ 8000f1e:	605a      	str	r2, [r3, #4]
+
+    /* Verify Flash Bank1 is unlocked */
+    if (READ_BIT(FLASH->CR1, FLASH_CR_LOCK) != 0U)
+ 8000f20:	4b12      	ldr	r3, [pc, #72]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f22:	68db      	ldr	r3, [r3, #12]
+ 8000f24:	f003 0301 	and.w	r3, r3, #1
+ 8000f28:	2b00      	cmp	r3, #0
+ 8000f2a:	d001      	beq.n	8000f30 <HAL_FLASH_Unlock+0x2c>
+    {
+      return HAL_ERROR;
+ 8000f2c:	2301      	movs	r3, #1
+ 8000f2e:	e018      	b.n	8000f62 <HAL_FLASH_Unlock+0x5e>
+    }
+  }
+
+#if defined (DUAL_BANK)
+  if(READ_BIT(FLASH->CR2, FLASH_CR_LOCK) != 0U)
+ 8000f30:	4b0e      	ldr	r3, [pc, #56]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f32:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000f36:	f003 0301 	and.w	r3, r3, #1
+ 8000f3a:	2b00      	cmp	r3, #0
+ 8000f3c:	d010      	beq.n	8000f60 <HAL_FLASH_Unlock+0x5c>
+  {
+    /* Authorize the FLASH Bank2 Registers access */
+    WRITE_REG(FLASH->KEYR2, FLASH_KEY1);
+ 8000f3e:	4b0b      	ldr	r3, [pc, #44]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f40:	4a0b      	ldr	r2, [pc, #44]	@ (8000f70 <HAL_FLASH_Unlock+0x6c>)
+ 8000f42:	f8c3 2104 	str.w	r2, [r3, #260]	@ 0x104
+    WRITE_REG(FLASH->KEYR2, FLASH_KEY2);
+ 8000f46:	4b09      	ldr	r3, [pc, #36]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f48:	4a0a      	ldr	r2, [pc, #40]	@ (8000f74 <HAL_FLASH_Unlock+0x70>)
+ 8000f4a:	f8c3 2104 	str.w	r2, [r3, #260]	@ 0x104
+
+    /* Verify Flash Bank2 is unlocked */
+    if (READ_BIT(FLASH->CR2, FLASH_CR_LOCK) != 0U)
+ 8000f4e:	4b07      	ldr	r3, [pc, #28]	@ (8000f6c <HAL_FLASH_Unlock+0x68>)
+ 8000f50:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000f54:	f003 0301 	and.w	r3, r3, #1
+ 8000f58:	2b00      	cmp	r3, #0
+ 8000f5a:	d001      	beq.n	8000f60 <HAL_FLASH_Unlock+0x5c>
+    {
+      return HAL_ERROR;
+ 8000f5c:	2301      	movs	r3, #1
+ 8000f5e:	e000      	b.n	8000f62 <HAL_FLASH_Unlock+0x5e>
+    }
+  }
+#endif /* DUAL_BANK */
+
+  return HAL_OK;
+ 8000f60:	2300      	movs	r3, #0
+}
+ 8000f62:	4618      	mov	r0, r3
+ 8000f64:	46bd      	mov	sp, r7
+ 8000f66:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000f6a:	4770      	bx	lr
+ 8000f6c:	52002000 	.word	0x52002000
+ 8000f70:	45670123 	.word	0x45670123
+ 8000f74:	cdef89ab 	.word	0xcdef89ab
+
+08000f78 <HAL_FLASH_Lock>:
+/**
+  * @brief  Locks the FLASH control registers access
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Lock(void)
+{
+ 8000f78:	b480      	push	{r7}
+ 8000f7a:	af00      	add	r7, sp, #0
+  /* Set the LOCK Bit to lock the FLASH Bank1 Control Register access */
+  SET_BIT(FLASH->CR1, FLASH_CR_LOCK);
+ 8000f7c:	4b12      	ldr	r3, [pc, #72]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000f7e:	68db      	ldr	r3, [r3, #12]
+ 8000f80:	4a11      	ldr	r2, [pc, #68]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000f82:	f043 0301 	orr.w	r3, r3, #1
+ 8000f86:	60d3      	str	r3, [r2, #12]
+
+  /* Verify Flash Bank1 is locked */
+  if (READ_BIT(FLASH->CR1, FLASH_CR_LOCK) == 0U)
+ 8000f88:	4b0f      	ldr	r3, [pc, #60]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000f8a:	68db      	ldr	r3, [r3, #12]
+ 8000f8c:	f003 0301 	and.w	r3, r3, #1
+ 8000f90:	2b00      	cmp	r3, #0
+ 8000f92:	d101      	bne.n	8000f98 <HAL_FLASH_Lock+0x20>
+  {
+    return HAL_ERROR;
+ 8000f94:	2301      	movs	r3, #1
+ 8000f96:	e011      	b.n	8000fbc <HAL_FLASH_Lock+0x44>
+  }
+
+#if defined (DUAL_BANK)
+  /* Set the LOCK Bit to lock the FLASH Bank2 Control Register access */
+  SET_BIT(FLASH->CR2, FLASH_CR_LOCK);
+ 8000f98:	4b0b      	ldr	r3, [pc, #44]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000f9a:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000f9e:	4a0a      	ldr	r2, [pc, #40]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000fa0:	f043 0301 	orr.w	r3, r3, #1
+ 8000fa4:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+
+  /* Verify Flash Bank2 is locked */
+  if (READ_BIT(FLASH->CR2, FLASH_CR_LOCK) == 0U)
+ 8000fa8:	4b07      	ldr	r3, [pc, #28]	@ (8000fc8 <HAL_FLASH_Lock+0x50>)
+ 8000faa:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 8000fae:	f003 0301 	and.w	r3, r3, #1
+ 8000fb2:	2b00      	cmp	r3, #0
+ 8000fb4:	d101      	bne.n	8000fba <HAL_FLASH_Lock+0x42>
+  {
+    return HAL_ERROR;
+ 8000fb6:	2301      	movs	r3, #1
+ 8000fb8:	e000      	b.n	8000fbc <HAL_FLASH_Lock+0x44>
+  }
+#endif /* DUAL_BANK */
+
+  return HAL_OK;
+ 8000fba:	2300      	movs	r3, #0
+}
+ 8000fbc:	4618      	mov	r0, r3
+ 8000fbe:	46bd      	mov	sp, r7
+ 8000fc0:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000fc4:	4770      	bx	lr
+ 8000fc6:	bf00      	nop
+ 8000fc8:	52002000 	.word	0x52002000
+
+08000fcc <FLASH_WaitForLastOperation>:
+  * @param  Timeout maximum flash operation timeout
+  * @param  Bank flash FLASH_BANK_1 or FLASH_BANK_2
+  * @retval HAL_StatusTypeDef HAL Status
+  */
+HAL_StatusTypeDef FLASH_WaitForLastOperation(uint32_t Timeout, uint32_t Bank)
+{
+ 8000fcc:	b580      	push	{r7, lr}
+ 8000fce:	b086      	sub	sp, #24
+ 8000fd0:	af00      	add	r7, sp, #0
+ 8000fd2:	6078      	str	r0, [r7, #4]
+ 8000fd4:	6039      	str	r1, [r7, #0]
+  /* Wait for the FLASH operation to complete by polling on QW flag to be reset.
+     Even if the FLASH operation fails, the QW flag will be reset and an error
+     flag will be set */
+
+  uint32_t bsyflag = FLASH_FLAG_QW_BANK1;
+ 8000fd6:	2304      	movs	r3, #4
+ 8000fd8:	617b      	str	r3, [r7, #20]
+  uint32_t errorflag = 0;
+ 8000fda:	2300      	movs	r3, #0
+ 8000fdc:	613b      	str	r3, [r7, #16]
+  uint32_t tickstart = HAL_GetTick();
+ 8000fde:	f7ff fdff 	bl	8000be0 <HAL_GetTick>
+ 8000fe2:	60f8      	str	r0, [r7, #12]
+
+  assert_param(IS_FLASH_BANK_EXCLUSIVE(Bank));
+
+#if defined (DUAL_BANK)
+
+  if (Bank == FLASH_BANK_2)
+ 8000fe4:	683b      	ldr	r3, [r7, #0]
+ 8000fe6:	2b02      	cmp	r3, #2
+ 8000fe8:	d113      	bne.n	8001012 <FLASH_WaitForLastOperation+0x46>
+  {
+    /* Select bsyflag depending on Bank */
+    bsyflag = FLASH_FLAG_QW_BANK2;
+ 8000fea:	4b40      	ldr	r3, [pc, #256]	@ (80010ec <FLASH_WaitForLastOperation+0x120>)
+ 8000fec:	617b      	str	r3, [r7, #20]
+  }
+#endif /* DUAL_BANK */
+
+  while(__HAL_FLASH_GET_FLAG(bsyflag))
+ 8000fee:	e010      	b.n	8001012 <FLASH_WaitForLastOperation+0x46>
+  {
+    if(Timeout != HAL_MAX_DELAY)
+ 8000ff0:	687b      	ldr	r3, [r7, #4]
+ 8000ff2:	f1b3 3fff 	cmp.w	r3, #4294967295	@ 0xffffffff
+ 8000ff6:	d00c      	beq.n	8001012 <FLASH_WaitForLastOperation+0x46>
+    {
+      if(((HAL_GetTick() - tickstart) > Timeout) || (Timeout == 0U))
+ 8000ff8:	f7ff fdf2 	bl	8000be0 <HAL_GetTick>
+ 8000ffc:	4602      	mov	r2, r0
+ 8000ffe:	68fb      	ldr	r3, [r7, #12]
+ 8001000:	1ad3      	subs	r3, r2, r3
+ 8001002:	687a      	ldr	r2, [r7, #4]
+ 8001004:	429a      	cmp	r2, r3
+ 8001006:	d302      	bcc.n	800100e <FLASH_WaitForLastOperation+0x42>
+ 8001008:	687b      	ldr	r3, [r7, #4]
+ 800100a:	2b00      	cmp	r3, #0
+ 800100c:	d101      	bne.n	8001012 <FLASH_WaitForLastOperation+0x46>
+      {
+        return HAL_TIMEOUT;
+ 800100e:	2303      	movs	r3, #3
+ 8001010:	e068      	b.n	80010e4 <FLASH_WaitForLastOperation+0x118>
+  while(__HAL_FLASH_GET_FLAG(bsyflag))
+ 8001012:	697a      	ldr	r2, [r7, #20]
+ 8001014:	4b36      	ldr	r3, [pc, #216]	@ (80010f0 <FLASH_WaitForLastOperation+0x124>)
+ 8001016:	4013      	ands	r3, r2
+ 8001018:	2b00      	cmp	r3, #0
+ 800101a:	d10a      	bne.n	8001032 <FLASH_WaitForLastOperation+0x66>
+ 800101c:	4b35      	ldr	r3, [pc, #212]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 800101e:	691a      	ldr	r2, [r3, #16]
+ 8001020:	697b      	ldr	r3, [r7, #20]
+ 8001022:	4013      	ands	r3, r2
+ 8001024:	697a      	ldr	r2, [r7, #20]
+ 8001026:	429a      	cmp	r2, r3
+ 8001028:	bf0c      	ite	eq
+ 800102a:	2301      	moveq	r3, #1
+ 800102c:	2300      	movne	r3, #0
+ 800102e:	b2db      	uxtb	r3, r3
+ 8001030:	e00c      	b.n	800104c <FLASH_WaitForLastOperation+0x80>
+ 8001032:	4b30      	ldr	r3, [pc, #192]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 8001034:	f8d3 3110 	ldr.w	r3, [r3, #272]	@ 0x110
+ 8001038:	43da      	mvns	r2, r3
+ 800103a:	697b      	ldr	r3, [r7, #20]
+ 800103c:	4013      	ands	r3, r2
+ 800103e:	f023 4300 	bic.w	r3, r3, #2147483648	@ 0x80000000
+ 8001042:	2b00      	cmp	r3, #0
+ 8001044:	bf0c      	ite	eq
+ 8001046:	2301      	moveq	r3, #1
+ 8001048:	2300      	movne	r3, #0
+ 800104a:	b2db      	uxtb	r3, r3
+ 800104c:	2b00      	cmp	r3, #0
+ 800104e:	d1cf      	bne.n	8000ff0 <FLASH_WaitForLastOperation+0x24>
+      }
+    }
+  }
+
+  /* Get Error Flags */
+  if (Bank == FLASH_BANK_1)
+ 8001050:	683b      	ldr	r3, [r7, #0]
+ 8001052:	2b01      	cmp	r3, #1
+ 8001054:	d105      	bne.n	8001062 <FLASH_WaitForLastOperation+0x96>
+  {
+    errorflag = FLASH->SR1 & FLASH_FLAG_ALL_ERRORS_BANK1;
+ 8001056:	4b27      	ldr	r3, [pc, #156]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 8001058:	691a      	ldr	r2, [r3, #16]
+ 800105a:	4b27      	ldr	r3, [pc, #156]	@ (80010f8 <FLASH_WaitForLastOperation+0x12c>)
+ 800105c:	4013      	ands	r3, r2
+ 800105e:	613b      	str	r3, [r7, #16]
+ 8001060:	e007      	b.n	8001072 <FLASH_WaitForLastOperation+0xa6>
+  }
+#if defined (DUAL_BANK)
+  else
+  {
+    errorflag = (FLASH->SR2 & FLASH_FLAG_ALL_ERRORS_BANK2) | 0x80000000U;
+ 8001062:	4b24      	ldr	r3, [pc, #144]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 8001064:	f8d3 2110 	ldr.w	r2, [r3, #272]	@ 0x110
+ 8001068:	4b23      	ldr	r3, [pc, #140]	@ (80010f8 <FLASH_WaitForLastOperation+0x12c>)
+ 800106a:	4013      	ands	r3, r2
+ 800106c:	f043 4300 	orr.w	r3, r3, #2147483648	@ 0x80000000
+ 8001070:	613b      	str	r3, [r7, #16]
+  }
+#endif /* DUAL_BANK */
+
+  /* In case of error reported in Flash SR1 or SR2 register */
+  if((errorflag & 0x7FFFFFFFU) != 0U)
+ 8001072:	693b      	ldr	r3, [r7, #16]
+ 8001074:	f023 4300 	bic.w	r3, r3, #2147483648	@ 0x80000000
+ 8001078:	2b00      	cmp	r3, #0
+ 800107a:	d016      	beq.n	80010aa <FLASH_WaitForLastOperation+0xde>
+  {
+    /*Save the error code*/
+    pFlash.ErrorCode |= errorflag;
+ 800107c:	4b1f      	ldr	r3, [pc, #124]	@ (80010fc <FLASH_WaitForLastOperation+0x130>)
+ 800107e:	699a      	ldr	r2, [r3, #24]
+ 8001080:	693b      	ldr	r3, [r7, #16]
+ 8001082:	4313      	orrs	r3, r2
+ 8001084:	4a1d      	ldr	r2, [pc, #116]	@ (80010fc <FLASH_WaitForLastOperation+0x130>)
+ 8001086:	6193      	str	r3, [r2, #24]
+
+    /* Clear error programming flags */
+    __HAL_FLASH_CLEAR_FLAG(errorflag);
+ 8001088:	693a      	ldr	r2, [r7, #16]
+ 800108a:	4b19      	ldr	r3, [pc, #100]	@ (80010f0 <FLASH_WaitForLastOperation+0x124>)
+ 800108c:	4013      	ands	r3, r2
+ 800108e:	2b00      	cmp	r3, #0
+ 8001090:	d103      	bne.n	800109a <FLASH_WaitForLastOperation+0xce>
+ 8001092:	4a18      	ldr	r2, [pc, #96]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 8001094:	693b      	ldr	r3, [r7, #16]
+ 8001096:	6153      	str	r3, [r2, #20]
+ 8001098:	e005      	b.n	80010a6 <FLASH_WaitForLastOperation+0xda>
+ 800109a:	4a16      	ldr	r2, [pc, #88]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 800109c:	693b      	ldr	r3, [r7, #16]
+ 800109e:	f023 4300 	bic.w	r3, r3, #2147483648	@ 0x80000000
+ 80010a2:	f8c2 3114 	str.w	r3, [r2, #276]	@ 0x114
+
+    return HAL_ERROR;
+ 80010a6:	2301      	movs	r3, #1
+ 80010a8:	e01c      	b.n	80010e4 <FLASH_WaitForLastOperation+0x118>
+  }
+
+  /* Check FLASH End of Operation flag  */
+  if(Bank == FLASH_BANK_1)
+ 80010aa:	683b      	ldr	r3, [r7, #0]
+ 80010ac:	2b01      	cmp	r3, #1
+ 80010ae:	d10b      	bne.n	80010c8 <FLASH_WaitForLastOperation+0xfc>
+  {
+    if (__HAL_FLASH_GET_FLAG_BANK1(FLASH_FLAG_EOP_BANK1))
+ 80010b0:	4b10      	ldr	r3, [pc, #64]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 80010b2:	691b      	ldr	r3, [r3, #16]
+ 80010b4:	f403 3380 	and.w	r3, r3, #65536	@ 0x10000
+ 80010b8:	f5b3 3f80 	cmp.w	r3, #65536	@ 0x10000
+ 80010bc:	d111      	bne.n	80010e2 <FLASH_WaitForLastOperation+0x116>
+    {
+      /* Clear FLASH End of Operation pending bit */
+      __HAL_FLASH_CLEAR_FLAG_BANK1(FLASH_FLAG_EOP_BANK1);
+ 80010be:	4b0d      	ldr	r3, [pc, #52]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 80010c0:	f44f 3280 	mov.w	r2, #65536	@ 0x10000
+ 80010c4:	615a      	str	r2, [r3, #20]
+ 80010c6:	e00c      	b.n	80010e2 <FLASH_WaitForLastOperation+0x116>
+    }
+  }
+#if defined (DUAL_BANK)
+  else
+  {
+    if (__HAL_FLASH_GET_FLAG_BANK2(FLASH_FLAG_EOP_BANK2))
+ 80010c8:	4b0a      	ldr	r3, [pc, #40]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 80010ca:	f8d3 3110 	ldr.w	r3, [r3, #272]	@ 0x110
+ 80010ce:	f403 3380 	and.w	r3, r3, #65536	@ 0x10000
+ 80010d2:	f5b3 3f80 	cmp.w	r3, #65536	@ 0x10000
+ 80010d6:	d104      	bne.n	80010e2 <FLASH_WaitForLastOperation+0x116>
+    {
+      /* Clear FLASH End of Operation pending bit */
+      __HAL_FLASH_CLEAR_FLAG_BANK2(FLASH_FLAG_EOP_BANK2);
+ 80010d8:	4b06      	ldr	r3, [pc, #24]	@ (80010f4 <FLASH_WaitForLastOperation+0x128>)
+ 80010da:	f44f 3280 	mov.w	r2, #65536	@ 0x10000
+ 80010de:	f8c3 2114 	str.w	r2, [r3, #276]	@ 0x114
+    }
+  }
+#endif /* DUAL_BANK */
+
+  return HAL_OK;
+ 80010e2:	2300      	movs	r3, #0
+}
+ 80010e4:	4618      	mov	r0, r3
+ 80010e6:	3718      	adds	r7, #24
+ 80010e8:	46bd      	mov	sp, r7
+ 80010ea:	bd80      	pop	{r7, pc}
+ 80010ec:	80000004 	.word	0x80000004
+ 80010f0:	e010fff0 	.word	0xe010fff0
+ 80010f4:	52002000 	.word	0x52002000
+ 80010f8:	17ee0000 	.word	0x17ee0000
+ 80010fc:	24000030 	.word	0x24000030
+
+08001100 <HAL_FLASHEx_Erase>:
+  *          the sectors have been correctly erased)
+  *
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASHEx_Erase(FLASH_EraseInitTypeDef *pEraseInit, uint32_t *SectorError)
+{
+ 8001100:	b580      	push	{r7, lr}
+ 8001102:	b084      	sub	sp, #16
+ 8001104:	af00      	add	r7, sp, #0
+ 8001106:	6078      	str	r0, [r7, #4]
+ 8001108:	6039      	str	r1, [r7, #0]
+  HAL_StatusTypeDef status = HAL_OK;
+ 800110a:	2300      	movs	r3, #0
+ 800110c:	73fb      	strb	r3, [r7, #15]
+  /* Check the parameters */
+  assert_param(IS_FLASH_TYPEERASE(pEraseInit->TypeErase));
+  assert_param(IS_FLASH_BANK(pEraseInit->Banks));
+
+  /* Process Locked */
+  __HAL_LOCK(&pFlash);
+ 800110e:	4b5e      	ldr	r3, [pc, #376]	@ (8001288 <HAL_FLASHEx_Erase+0x188>)
+ 8001110:	7d1b      	ldrb	r3, [r3, #20]
+ 8001112:	2b01      	cmp	r3, #1
+ 8001114:	d101      	bne.n	800111a <HAL_FLASHEx_Erase+0x1a>
+ 8001116:	2302      	movs	r3, #2
+ 8001118:	e0b2      	b.n	8001280 <HAL_FLASHEx_Erase+0x180>
+ 800111a:	4b5b      	ldr	r3, [pc, #364]	@ (8001288 <HAL_FLASHEx_Erase+0x188>)
+ 800111c:	2201      	movs	r2, #1
+ 800111e:	751a      	strb	r2, [r3, #20]
+
+  /* Reset error code */
+  pFlash.ErrorCode = HAL_FLASH_ERROR_NONE;
+ 8001120:	4b59      	ldr	r3, [pc, #356]	@ (8001288 <HAL_FLASHEx_Erase+0x188>)
+ 8001122:	2200      	movs	r2, #0
+ 8001124:	619a      	str	r2, [r3, #24]
+
+  /* Wait for last operation to be completed on Bank1 */
+  if((pEraseInit->Banks & FLASH_BANK_1) == FLASH_BANK_1)
+ 8001126:	687b      	ldr	r3, [r7, #4]
+ 8001128:	685b      	ldr	r3, [r3, #4]
+ 800112a:	f003 0301 	and.w	r3, r3, #1
+ 800112e:	2b00      	cmp	r3, #0
+ 8001130:	d009      	beq.n	8001146 <HAL_FLASHEx_Erase+0x46>
+  {
+    if(FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_1) != HAL_OK)
+ 8001132:	2101      	movs	r1, #1
+ 8001134:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8001138:	f7ff ff48 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 800113c:	4603      	mov	r3, r0
+ 800113e:	2b00      	cmp	r3, #0
+ 8001140:	d001      	beq.n	8001146 <HAL_FLASHEx_Erase+0x46>
+    {
+      status = HAL_ERROR;
+ 8001142:	2301      	movs	r3, #1
+ 8001144:	73fb      	strb	r3, [r7, #15]
+    }
+  }
+
+#if defined (DUAL_BANK)
+  /* Wait for last operation to be completed on Bank2 */
+  if((pEraseInit->Banks & FLASH_BANK_2) == FLASH_BANK_2)
+ 8001146:	687b      	ldr	r3, [r7, #4]
+ 8001148:	685b      	ldr	r3, [r3, #4]
+ 800114a:	f003 0302 	and.w	r3, r3, #2
+ 800114e:	2b00      	cmp	r3, #0
+ 8001150:	d009      	beq.n	8001166 <HAL_FLASHEx_Erase+0x66>
+  {
+    if(FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_2) != HAL_OK)
+ 8001152:	2102      	movs	r1, #2
+ 8001154:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8001158:	f7ff ff38 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 800115c:	4603      	mov	r3, r0
+ 800115e:	2b00      	cmp	r3, #0
+ 8001160:	d001      	beq.n	8001166 <HAL_FLASHEx_Erase+0x66>
+    {
+      status = HAL_ERROR;
+ 8001162:	2301      	movs	r3, #1
+ 8001164:	73fb      	strb	r3, [r7, #15]
+    }
+  }
+#endif /* DUAL_BANK */
+
+  if(status == HAL_OK)
+ 8001166:	7bfb      	ldrb	r3, [r7, #15]
+ 8001168:	2b00      	cmp	r3, #0
+ 800116a:	f040 8085 	bne.w	8001278 <HAL_FLASHEx_Erase+0x178>
+  {
+    if(pEraseInit->TypeErase == FLASH_TYPEERASE_MASSERASE)
+ 800116e:	687b      	ldr	r3, [r7, #4]
+ 8001170:	681b      	ldr	r3, [r3, #0]
+ 8001172:	2b01      	cmp	r3, #1
+ 8001174:	d136      	bne.n	80011e4 <HAL_FLASHEx_Erase+0xe4>
+    {
+      /* Mass erase to be done */
+      FLASH_MassErase(pEraseInit->VoltageRange, pEraseInit->Banks);
+ 8001176:	687b      	ldr	r3, [r7, #4]
+ 8001178:	691a      	ldr	r2, [r3, #16]
+ 800117a:	687b      	ldr	r3, [r7, #4]
+ 800117c:	685b      	ldr	r3, [r3, #4]
+ 800117e:	4619      	mov	r1, r3
+ 8001180:	4610      	mov	r0, r2
+ 8001182:	f000 f887 	bl	8001294 <FLASH_MassErase>
+
+      /* Wait for last operation to be completed on Bank 1 */
+      if((pEraseInit->Banks & FLASH_BANK_1) == FLASH_BANK_1)
+ 8001186:	687b      	ldr	r3, [r7, #4]
+ 8001188:	685b      	ldr	r3, [r3, #4]
+ 800118a:	f003 0301 	and.w	r3, r3, #1
+ 800118e:	2b00      	cmp	r3, #0
+ 8001190:	d00f      	beq.n	80011b2 <HAL_FLASHEx_Erase+0xb2>
+      {
+        if(FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_1) != HAL_OK)
+ 8001192:	2101      	movs	r1, #1
+ 8001194:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8001198:	f7ff ff18 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 800119c:	4603      	mov	r3, r0
+ 800119e:	2b00      	cmp	r3, #0
+ 80011a0:	d001      	beq.n	80011a6 <HAL_FLASHEx_Erase+0xa6>
+        {
+          status = HAL_ERROR;
+ 80011a2:	2301      	movs	r3, #1
+ 80011a4:	73fb      	strb	r3, [r7, #15]
+        }
+        /* if the erase operation is completed, disable the Bank1 BER Bit */
+        FLASH->CR1 &= (~FLASH_CR_BER);
+ 80011a6:	4b39      	ldr	r3, [pc, #228]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 80011a8:	68db      	ldr	r3, [r3, #12]
+ 80011aa:	4a38      	ldr	r2, [pc, #224]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 80011ac:	f023 0308 	bic.w	r3, r3, #8
+ 80011b0:	60d3      	str	r3, [r2, #12]
+      }
+#if defined (DUAL_BANK)
+      /* Wait for last operation to be completed on Bank 2 */
+      if((pEraseInit->Banks & FLASH_BANK_2) == FLASH_BANK_2)
+ 80011b2:	687b      	ldr	r3, [r7, #4]
+ 80011b4:	685b      	ldr	r3, [r3, #4]
+ 80011b6:	f003 0302 	and.w	r3, r3, #2
+ 80011ba:	2b00      	cmp	r3, #0
+ 80011bc:	d05c      	beq.n	8001278 <HAL_FLASHEx_Erase+0x178>
+      {
+        if(FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_2) != HAL_OK)
+ 80011be:	2102      	movs	r1, #2
+ 80011c0:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 80011c4:	f7ff ff02 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 80011c8:	4603      	mov	r3, r0
+ 80011ca:	2b00      	cmp	r3, #0
+ 80011cc:	d001      	beq.n	80011d2 <HAL_FLASHEx_Erase+0xd2>
+        {
+          status = HAL_ERROR;
+ 80011ce:	2301      	movs	r3, #1
+ 80011d0:	73fb      	strb	r3, [r7, #15]
+        }
+        /* if the erase operation is completed, disable the Bank2 BER Bit */
+        FLASH->CR2 &= (~FLASH_CR_BER);
+ 80011d2:	4b2e      	ldr	r3, [pc, #184]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 80011d4:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 80011d8:	4a2c      	ldr	r2, [pc, #176]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 80011da:	f023 0308 	bic.w	r3, r3, #8
+ 80011de:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+ 80011e2:	e049      	b.n	8001278 <HAL_FLASHEx_Erase+0x178>
+#endif /* DUAL_BANK */
+    }
+    else
+    {
+      /*Initialization of SectorError variable*/
+      *SectorError = 0xFFFFFFFFU;
+ 80011e4:	683b      	ldr	r3, [r7, #0]
+ 80011e6:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 80011ea:	601a      	str	r2, [r3, #0]
+
+      /* Erase by sector by sector to be done*/
+      for(sector_index = pEraseInit->Sector; sector_index < (pEraseInit->NbSectors + pEraseInit->Sector); sector_index++)
+ 80011ec:	687b      	ldr	r3, [r7, #4]
+ 80011ee:	689b      	ldr	r3, [r3, #8]
+ 80011f0:	60bb      	str	r3, [r7, #8]
+ 80011f2:	e039      	b.n	8001268 <HAL_FLASHEx_Erase+0x168>
+      {
+        FLASH_Erase_Sector(sector_index, pEraseInit->Banks, pEraseInit->VoltageRange);
+ 80011f4:	687b      	ldr	r3, [r7, #4]
+ 80011f6:	6859      	ldr	r1, [r3, #4]
+ 80011f8:	687b      	ldr	r3, [r7, #4]
+ 80011fa:	691b      	ldr	r3, [r3, #16]
+ 80011fc:	461a      	mov	r2, r3
+ 80011fe:	68b8      	ldr	r0, [r7, #8]
+ 8001200:	f000 f8b2 	bl	8001368 <FLASH_Erase_Sector>
+
+        if((pEraseInit->Banks & FLASH_BANK_1) == FLASH_BANK_1)
+ 8001204:	687b      	ldr	r3, [r7, #4]
+ 8001206:	685b      	ldr	r3, [r3, #4]
+ 8001208:	f003 0301 	and.w	r3, r3, #1
+ 800120c:	2b00      	cmp	r3, #0
+ 800120e:	d00c      	beq.n	800122a <HAL_FLASHEx_Erase+0x12a>
+        {
+          /* Wait for last operation to be completed */
+          status = FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_1);
+ 8001210:	2101      	movs	r1, #1
+ 8001212:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 8001216:	f7ff fed9 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 800121a:	4603      	mov	r3, r0
+ 800121c:	73fb      	strb	r3, [r7, #15]
+
+          /* If the erase operation is completed, disable the SER Bit */
+          FLASH->CR1 &= (~(FLASH_CR_SER | FLASH_CR_SNB));
+ 800121e:	4b1b      	ldr	r3, [pc, #108]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 8001220:	68da      	ldr	r2, [r3, #12]
+ 8001222:	491a      	ldr	r1, [pc, #104]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 8001224:	4b1a      	ldr	r3, [pc, #104]	@ (8001290 <HAL_FLASHEx_Erase+0x190>)
+ 8001226:	4013      	ands	r3, r2
+ 8001228:	60cb      	str	r3, [r1, #12]
+        }
+#if defined (DUAL_BANK)
+        if((pEraseInit->Banks & FLASH_BANK_2) == FLASH_BANK_2)
+ 800122a:	687b      	ldr	r3, [r7, #4]
+ 800122c:	685b      	ldr	r3, [r3, #4]
+ 800122e:	f003 0302 	and.w	r3, r3, #2
+ 8001232:	2b00      	cmp	r3, #0
+ 8001234:	d00e      	beq.n	8001254 <HAL_FLASHEx_Erase+0x154>
+        {
+          /* Wait for last operation to be completed */
+          status = FLASH_WaitForLastOperation((uint32_t)FLASH_TIMEOUT_VALUE, FLASH_BANK_2);
+ 8001236:	2102      	movs	r1, #2
+ 8001238:	f24c 3050 	movw	r0, #50000	@ 0xc350
+ 800123c:	f7ff fec6 	bl	8000fcc <FLASH_WaitForLastOperation>
+ 8001240:	4603      	mov	r3, r0
+ 8001242:	73fb      	strb	r3, [r7, #15]
+
+          /* If the erase operation is completed, disable the SER Bit */
+          FLASH->CR2 &= (~(FLASH_CR_SER | FLASH_CR_SNB));
+ 8001244:	4b11      	ldr	r3, [pc, #68]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 8001246:	f8d3 210c 	ldr.w	r2, [r3, #268]	@ 0x10c
+ 800124a:	4910      	ldr	r1, [pc, #64]	@ (800128c <HAL_FLASHEx_Erase+0x18c>)
+ 800124c:	4b10      	ldr	r3, [pc, #64]	@ (8001290 <HAL_FLASHEx_Erase+0x190>)
+ 800124e:	4013      	ands	r3, r2
+ 8001250:	f8c1 310c 	str.w	r3, [r1, #268]	@ 0x10c
+        }
+#endif /* DUAL_BANK */
+
+        if(status != HAL_OK)
+ 8001254:	7bfb      	ldrb	r3, [r7, #15]
+ 8001256:	2b00      	cmp	r3, #0
+ 8001258:	d003      	beq.n	8001262 <HAL_FLASHEx_Erase+0x162>
+        {
+          /* In case of error, stop erase procedure and return the faulty sector */
+          *SectorError = sector_index;
+ 800125a:	683b      	ldr	r3, [r7, #0]
+ 800125c:	68ba      	ldr	r2, [r7, #8]
+ 800125e:	601a      	str	r2, [r3, #0]
+          break;
+ 8001260:	e00a      	b.n	8001278 <HAL_FLASHEx_Erase+0x178>
+      for(sector_index = pEraseInit->Sector; sector_index < (pEraseInit->NbSectors + pEraseInit->Sector); sector_index++)
+ 8001262:	68bb      	ldr	r3, [r7, #8]
+ 8001264:	3301      	adds	r3, #1
+ 8001266:	60bb      	str	r3, [r7, #8]
+ 8001268:	687b      	ldr	r3, [r7, #4]
+ 800126a:	68da      	ldr	r2, [r3, #12]
+ 800126c:	687b      	ldr	r3, [r7, #4]
+ 800126e:	689b      	ldr	r3, [r3, #8]
+ 8001270:	4413      	add	r3, r2
+ 8001272:	68ba      	ldr	r2, [r7, #8]
+ 8001274:	429a      	cmp	r2, r3
+ 8001276:	d3bd      	bcc.n	80011f4 <HAL_FLASHEx_Erase+0xf4>
+      }
+    }
+  }
+
+  /* Process Unlocked */
+  __HAL_UNLOCK(&pFlash);
+ 8001278:	4b03      	ldr	r3, [pc, #12]	@ (8001288 <HAL_FLASHEx_Erase+0x188>)
+ 800127a:	2200      	movs	r2, #0
+ 800127c:	751a      	strb	r2, [r3, #20]
+
+  return status;
+ 800127e:	7bfb      	ldrb	r3, [r7, #15]
+}
+ 8001280:	4618      	mov	r0, r3
+ 8001282:	3710      	adds	r7, #16
+ 8001284:	46bd      	mov	sp, r7
+ 8001286:	bd80      	pop	{r7, pc}
+ 8001288:	24000030 	.word	0x24000030
+ 800128c:	52002000 	.word	0x52002000
+ 8001290:	fffff8fb 	.word	0xfffff8fb
+
+08001294 <FLASH_MassErase>:
+  *            @arg FLASH_BANK_BOTH: Bank1 and Bank2 to be erased
+  *
+  * @retval HAL Status
+  */
+static void FLASH_MassErase(uint32_t VoltageRange, uint32_t Banks)
+{
+ 8001294:	b480      	push	{r7}
+ 8001296:	b083      	sub	sp, #12
+ 8001298:	af00      	add	r7, sp, #0
+ 800129a:	6078      	str	r0, [r7, #4]
+ 800129c:	6039      	str	r1, [r7, #0]
+#endif /* FLASH_CR_PSIZE */
+  assert_param(IS_FLASH_BANK(Banks));
+
+#if defined (DUAL_BANK)
+  /* Flash Mass Erase */
+  if((Banks & FLASH_BANK_BOTH) == FLASH_BANK_BOTH)
+ 800129e:	683b      	ldr	r3, [r7, #0]
+ 80012a0:	f003 0303 	and.w	r3, r3, #3
+ 80012a4:	2b03      	cmp	r3, #3
+ 80012a6:	d122      	bne.n	80012ee <FLASH_MassErase+0x5a>
+  {
+#if defined (FLASH_CR_PSIZE)
+    /* Reset Program/erase VoltageRange for Bank1 and Bank2 */
+    FLASH->CR1 &= (~FLASH_CR_PSIZE);
+ 80012a8:	4b2e      	ldr	r3, [pc, #184]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012aa:	68db      	ldr	r3, [r3, #12]
+ 80012ac:	4a2d      	ldr	r2, [pc, #180]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012ae:	f023 0330 	bic.w	r3, r3, #48	@ 0x30
+ 80012b2:	60d3      	str	r3, [r2, #12]
+    FLASH->CR2 &= (~FLASH_CR_PSIZE);
+ 80012b4:	4b2b      	ldr	r3, [pc, #172]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012b6:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 80012ba:	4a2a      	ldr	r2, [pc, #168]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012bc:	f023 0330 	bic.w	r3, r3, #48	@ 0x30
+ 80012c0:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+
+    /* Set voltage range */
+    FLASH->CR1 |= VoltageRange;
+ 80012c4:	4b27      	ldr	r3, [pc, #156]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012c6:	68da      	ldr	r2, [r3, #12]
+ 80012c8:	4926      	ldr	r1, [pc, #152]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012ca:	687b      	ldr	r3, [r7, #4]
+ 80012cc:	4313      	orrs	r3, r2
+ 80012ce:	60cb      	str	r3, [r1, #12]
+    FLASH->CR2 |= VoltageRange;
+ 80012d0:	4b24      	ldr	r3, [pc, #144]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012d2:	f8d3 210c 	ldr.w	r2, [r3, #268]	@ 0x10c
+ 80012d6:	4923      	ldr	r1, [pc, #140]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012d8:	687b      	ldr	r3, [r7, #4]
+ 80012da:	4313      	orrs	r3, r2
+ 80012dc:	f8c1 310c 	str.w	r3, [r1, #268]	@ 0x10c
+#endif /* FLASH_CR_PSIZE */
+
+    /* Set Mass Erase Bit */
+    FLASH->OPTCR |= FLASH_OPTCR_MER;
+ 80012e0:	4b20      	ldr	r3, [pc, #128]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012e2:	699b      	ldr	r3, [r3, #24]
+ 80012e4:	4a1f      	ldr	r2, [pc, #124]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012e6:	f043 0310 	orr.w	r3, r3, #16
+ 80012ea:	6193      	str	r3, [r2, #24]
+      /* Erase Bank2 */
+      FLASH->CR2 |= (FLASH_CR_BER | FLASH_CR_START);
+    }
+#endif /* DUAL_BANK */
+  }
+}
+ 80012ec:	e033      	b.n	8001356 <FLASH_MassErase+0xc2>
+    if((Banks & FLASH_BANK_1) == FLASH_BANK_1)
+ 80012ee:	683b      	ldr	r3, [r7, #0]
+ 80012f0:	f003 0301 	and.w	r3, r3, #1
+ 80012f4:	2b00      	cmp	r3, #0
+ 80012f6:	d011      	beq.n	800131c <FLASH_MassErase+0x88>
+      FLASH->CR1 &= (~FLASH_CR_PSIZE);
+ 80012f8:	4b1a      	ldr	r3, [pc, #104]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012fa:	68db      	ldr	r3, [r3, #12]
+ 80012fc:	4a19      	ldr	r2, [pc, #100]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 80012fe:	f023 0330 	bic.w	r3, r3, #48	@ 0x30
+ 8001302:	60d3      	str	r3, [r2, #12]
+      FLASH->CR1 |=  VoltageRange;
+ 8001304:	4b17      	ldr	r3, [pc, #92]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001306:	68da      	ldr	r2, [r3, #12]
+ 8001308:	4916      	ldr	r1, [pc, #88]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 800130a:	687b      	ldr	r3, [r7, #4]
+ 800130c:	4313      	orrs	r3, r2
+ 800130e:	60cb      	str	r3, [r1, #12]
+      FLASH->CR1 |= (FLASH_CR_BER | FLASH_CR_START);
+ 8001310:	4b14      	ldr	r3, [pc, #80]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001312:	68db      	ldr	r3, [r3, #12]
+ 8001314:	4a13      	ldr	r2, [pc, #76]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001316:	f043 0388 	orr.w	r3, r3, #136	@ 0x88
+ 800131a:	60d3      	str	r3, [r2, #12]
+    if((Banks & FLASH_BANK_2) == FLASH_BANK_2)
+ 800131c:	683b      	ldr	r3, [r7, #0]
+ 800131e:	f003 0302 	and.w	r3, r3, #2
+ 8001322:	2b00      	cmp	r3, #0
+ 8001324:	d017      	beq.n	8001356 <FLASH_MassErase+0xc2>
+      FLASH->CR2 &= (~FLASH_CR_PSIZE);
+ 8001326:	4b0f      	ldr	r3, [pc, #60]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001328:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 800132c:	4a0d      	ldr	r2, [pc, #52]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 800132e:	f023 0330 	bic.w	r3, r3, #48	@ 0x30
+ 8001332:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+      FLASH->CR2 |= VoltageRange;
+ 8001336:	4b0b      	ldr	r3, [pc, #44]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001338:	f8d3 210c 	ldr.w	r2, [r3, #268]	@ 0x10c
+ 800133c:	4909      	ldr	r1, [pc, #36]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 800133e:	687b      	ldr	r3, [r7, #4]
+ 8001340:	4313      	orrs	r3, r2
+ 8001342:	f8c1 310c 	str.w	r3, [r1, #268]	@ 0x10c
+      FLASH->CR2 |= (FLASH_CR_BER | FLASH_CR_START);
+ 8001346:	4b07      	ldr	r3, [pc, #28]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 8001348:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 800134c:	4a05      	ldr	r2, [pc, #20]	@ (8001364 <FLASH_MassErase+0xd0>)
+ 800134e:	f043 0388 	orr.w	r3, r3, #136	@ 0x88
+ 8001352:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+}
+ 8001356:	bf00      	nop
+ 8001358:	370c      	adds	r7, #12
+ 800135a:	46bd      	mov	sp, r7
+ 800135c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8001360:	4770      	bx	lr
+ 8001362:	bf00      	nop
+ 8001364:	52002000 	.word	0x52002000
+
+08001368 <FLASH_Erase_Sector>:
+  *            @arg FLASH_VOLTAGE_RANGE_4 : Flash program/erase by 64 bits
+  *
+  * @retval None
+  */
+void FLASH_Erase_Sector(uint32_t Sector, uint32_t Banks, uint32_t VoltageRange)
+{
+ 8001368:	b480      	push	{r7}
+ 800136a:	b085      	sub	sp, #20
+ 800136c:	af00      	add	r7, sp, #0
+ 800136e:	60f8      	str	r0, [r7, #12]
+ 8001370:	60b9      	str	r1, [r7, #8]
+ 8001372:	607a      	str	r2, [r7, #4]
+  assert_param(IS_VOLTAGERANGE(VoltageRange));
+#else
+  UNUSED(VoltageRange);
+#endif /* FLASH_CR_PSIZE */
+
+  if((Banks & FLASH_BANK_1) == FLASH_BANK_1)
+ 8001374:	68bb      	ldr	r3, [r7, #8]
+ 8001376:	f003 0301 	and.w	r3, r3, #1
+ 800137a:	2b00      	cmp	r3, #0
+ 800137c:	d010      	beq.n	80013a0 <FLASH_Erase_Sector+0x38>
+  {
+#if defined (FLASH_CR_PSIZE)
+    /* Reset Program/erase VoltageRange and Sector Number for Bank1 */
+    FLASH->CR1 &= ~(FLASH_CR_PSIZE | FLASH_CR_SNB);
+ 800137e:	4b18      	ldr	r3, [pc, #96]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 8001380:	68db      	ldr	r3, [r3, #12]
+ 8001382:	4a17      	ldr	r2, [pc, #92]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 8001384:	f423 63e6 	bic.w	r3, r3, #1840	@ 0x730
+ 8001388:	60d3      	str	r3, [r2, #12]
+
+    FLASH->CR1 |= (FLASH_CR_SER | VoltageRange | (Sector << FLASH_CR_SNB_Pos) | FLASH_CR_START);
+ 800138a:	4b15      	ldr	r3, [pc, #84]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 800138c:	68da      	ldr	r2, [r3, #12]
+ 800138e:	68fb      	ldr	r3, [r7, #12]
+ 8001390:	0219      	lsls	r1, r3, #8
+ 8001392:	687b      	ldr	r3, [r7, #4]
+ 8001394:	430b      	orrs	r3, r1
+ 8001396:	4313      	orrs	r3, r2
+ 8001398:	4a11      	ldr	r2, [pc, #68]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 800139a:	f043 0384 	orr.w	r3, r3, #132	@ 0x84
+ 800139e:	60d3      	str	r3, [r2, #12]
+    FLASH->CR1 |= (FLASH_CR_SER | (Sector << FLASH_CR_SNB_Pos) | FLASH_CR_START);
+#endif /* FLASH_CR_PSIZE */
+  }
+
+#if defined (DUAL_BANK)
+  if((Banks & FLASH_BANK_2) == FLASH_BANK_2)
+ 80013a0:	68bb      	ldr	r3, [r7, #8]
+ 80013a2:	f003 0302 	and.w	r3, r3, #2
+ 80013a6:	2b00      	cmp	r3, #0
+ 80013a8:	d014      	beq.n	80013d4 <FLASH_Erase_Sector+0x6c>
+  {
+#if defined (FLASH_CR_PSIZE)
+    /* Reset Program/erase VoltageRange and Sector Number for Bank2 */
+    FLASH->CR2 &= ~(FLASH_CR_PSIZE | FLASH_CR_SNB);
+ 80013aa:	4b0d      	ldr	r3, [pc, #52]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 80013ac:	f8d3 310c 	ldr.w	r3, [r3, #268]	@ 0x10c
+ 80013b0:	4a0b      	ldr	r2, [pc, #44]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 80013b2:	f423 63e6 	bic.w	r3, r3, #1840	@ 0x730
+ 80013b6:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+
+    FLASH->CR2 |= (FLASH_CR_SER | VoltageRange  | (Sector << FLASH_CR_SNB_Pos) | FLASH_CR_START);
+ 80013ba:	4b09      	ldr	r3, [pc, #36]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 80013bc:	f8d3 210c 	ldr.w	r2, [r3, #268]	@ 0x10c
+ 80013c0:	68fb      	ldr	r3, [r7, #12]
+ 80013c2:	0219      	lsls	r1, r3, #8
+ 80013c4:	687b      	ldr	r3, [r7, #4]
+ 80013c6:	430b      	orrs	r3, r1
+ 80013c8:	4313      	orrs	r3, r2
+ 80013ca:	4a05      	ldr	r2, [pc, #20]	@ (80013e0 <FLASH_Erase_Sector+0x78>)
+ 80013cc:	f043 0384 	orr.w	r3, r3, #132	@ 0x84
+ 80013d0:	f8c2 310c 	str.w	r3, [r2, #268]	@ 0x10c
+
+    FLASH->CR2 |= (FLASH_CR_SER | (Sector << FLASH_CR_SNB_Pos) | FLASH_CR_START);
+#endif /* FLASH_CR_PSIZE */
+  }
+#endif /* DUAL_BANK */
+}
+ 80013d4:	bf00      	nop
+ 80013d6:	3714      	adds	r7, #20
+ 80013d8:	46bd      	mov	sp, r7
+ 80013da:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80013de:	4770      	bx	lr
+ 80013e0:	52002000 	.word	0x52002000
+
+080013e4 <HAL_RCC_DeInit>:
+  *            - Peripheral clocks
+  *            - LSI, LSE and RTC clocks
+  * @retval HAL status
+  */
+HAL_StatusTypeDef HAL_RCC_DeInit(void)
+{
+ 80013e4:	b580      	push	{r7, lr}
+ 80013e6:	b082      	sub	sp, #8
+ 80013e8:	af00      	add	r7, sp, #0
+  uint32_t tickstart;
+
+  /* Increasing the CPU frequency */
+  if (FLASH_LATENCY_DEFAULT  > __HAL_FLASH_GET_LATENCY())
+ 80013ea:	4b89      	ldr	r3, [pc, #548]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80013ec:	681b      	ldr	r3, [r3, #0]
+ 80013ee:	f003 030f 	and.w	r3, r3, #15
+ 80013f2:	2b06      	cmp	r3, #6
+ 80013f4:	d80f      	bhi.n	8001416 <HAL_RCC_DeInit+0x32>
+  {
+    /* Program the new number of wait states to the LATENCY bits in the FLASH_ACR register */
+    __HAL_FLASH_SET_LATENCY(FLASH_LATENCY_DEFAULT);
+ 80013f6:	4b86      	ldr	r3, [pc, #536]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80013f8:	681b      	ldr	r3, [r3, #0]
+ 80013fa:	f023 030f 	bic.w	r3, r3, #15
+ 80013fe:	4a84      	ldr	r2, [pc, #528]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 8001400:	f043 0307 	orr.w	r3, r3, #7
+ 8001404:	6013      	str	r3, [r2, #0]
+
+    /* Check that the new number of wait states is taken into account to access the Flash
+    memory by reading the FLASH_ACR register */
+    if (__HAL_FLASH_GET_LATENCY() != FLASH_LATENCY_DEFAULT)
+ 8001406:	4b82      	ldr	r3, [pc, #520]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 8001408:	681b      	ldr	r3, [r3, #0]
+ 800140a:	f003 030f 	and.w	r3, r3, #15
+ 800140e:	2b07      	cmp	r3, #7
+ 8001410:	d001      	beq.n	8001416 <HAL_RCC_DeInit+0x32>
+    {
+      return HAL_ERROR;
+ 8001412:	2301      	movs	r3, #1
+ 8001414:	e0f7      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+
+  }
+
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 8001416:	f7ff fbe3 	bl	8000be0 <HAL_GetTick>
+ 800141a:	6078      	str	r0, [r7, #4]
+
+  /* Set HSION bit */
+  SET_BIT(RCC->CR, RCC_CR_HSION);
+ 800141c:	4b7d      	ldr	r3, [pc, #500]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800141e:	681b      	ldr	r3, [r3, #0]
+ 8001420:	4a7c      	ldr	r2, [pc, #496]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001422:	f043 0301 	orr.w	r3, r3, #1
+ 8001426:	6013      	str	r3, [r2, #0]
+
+  /* Wait till HSI is ready */
+  while (READ_BIT(RCC->CR, RCC_CR_HSIRDY) == 0U)
+ 8001428:	e008      	b.n	800143c <HAL_RCC_DeInit+0x58>
+  {
+    if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE)
+ 800142a:	f7ff fbd9 	bl	8000be0 <HAL_GetTick>
+ 800142e:	4602      	mov	r2, r0
+ 8001430:	687b      	ldr	r3, [r7, #4]
+ 8001432:	1ad3      	subs	r3, r2, r3
+ 8001434:	2b02      	cmp	r3, #2
+ 8001436:	d901      	bls.n	800143c <HAL_RCC_DeInit+0x58>
+    {
+      return HAL_TIMEOUT;
+ 8001438:	2303      	movs	r3, #3
+ 800143a:	e0e4      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CR, RCC_CR_HSIRDY) == 0U)
+ 800143c:	4b75      	ldr	r3, [pc, #468]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800143e:	681b      	ldr	r3, [r3, #0]
+ 8001440:	f003 0304 	and.w	r3, r3, #4
+ 8001444:	2b00      	cmp	r3, #0
+ 8001446:	d0f0      	beq.n	800142a <HAL_RCC_DeInit+0x46>
+    }
+  }
+
+  /* Set HSITRIM[6:0] bits to the reset value */
+  SET_BIT(RCC->HSICFGR, RCC_HSICFGR_HSITRIM_6);
+ 8001448:	4b72      	ldr	r3, [pc, #456]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800144a:	685b      	ldr	r3, [r3, #4]
+ 800144c:	4a71      	ldr	r2, [pc, #452]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800144e:	f043 4380 	orr.w	r3, r3, #1073741824	@ 0x40000000
+ 8001452:	6053      	str	r3, [r2, #4]
+
+  /* Reset CFGR register */
+  CLEAR_REG(RCC->CFGR);
+ 8001454:	4b6f      	ldr	r3, [pc, #444]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001456:	2200      	movs	r2, #0
+ 8001458:	611a      	str	r2, [r3, #16]
+
+  /* Update the SystemCoreClock and SystemD2Clock global variables */
+  SystemCoreClock = HSI_VALUE;
+ 800145a:	4b6f      	ldr	r3, [pc, #444]	@ (8001618 <HAL_RCC_DeInit+0x234>)
+ 800145c:	4a6f      	ldr	r2, [pc, #444]	@ (800161c <HAL_RCC_DeInit+0x238>)
+ 800145e:	601a      	str	r2, [r3, #0]
+  SystemD2Clock = HSI_VALUE;
+ 8001460:	4b6f      	ldr	r3, [pc, #444]	@ (8001620 <HAL_RCC_DeInit+0x23c>)
+ 8001462:	4a6e      	ldr	r2, [pc, #440]	@ (800161c <HAL_RCC_DeInit+0x238>)
+ 8001464:	601a      	str	r2, [r3, #0]
+
+  /* Adapt Systick interrupt period */
+  if (HAL_InitTick(uwTickPrio) != HAL_OK)
+ 8001466:	4b6f      	ldr	r3, [pc, #444]	@ (8001624 <HAL_RCC_DeInit+0x240>)
+ 8001468:	681b      	ldr	r3, [r3, #0]
+ 800146a:	4618      	mov	r0, r3
+ 800146c:	f7ff fb6e 	bl	8000b4c <HAL_InitTick>
+ 8001470:	4603      	mov	r3, r0
+ 8001472:	2b00      	cmp	r3, #0
+ 8001474:	d001      	beq.n	800147a <HAL_RCC_DeInit+0x96>
+  {
+    return HAL_ERROR;
+ 8001476:	2301      	movs	r3, #1
+ 8001478:	e0c5      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  }
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 800147a:	f7ff fbb1 	bl	8000be0 <HAL_GetTick>
+ 800147e:	6078      	str	r0, [r7, #4]
+
+  /* Wait till clock switch is ready */
+  while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != 0U)
+ 8001480:	e00a      	b.n	8001498 <HAL_RCC_DeInit+0xb4>
+  {
+    if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE)
+ 8001482:	f7ff fbad 	bl	8000be0 <HAL_GetTick>
+ 8001486:	4602      	mov	r2, r0
+ 8001488:	687b      	ldr	r3, [r7, #4]
+ 800148a:	1ad3      	subs	r3, r2, r3
+ 800148c:	f241 3288 	movw	r2, #5000	@ 0x1388
+ 8001490:	4293      	cmp	r3, r2
+ 8001492:	d901      	bls.n	8001498 <HAL_RCC_DeInit+0xb4>
+    {
+      return HAL_TIMEOUT;
+ 8001494:	2303      	movs	r3, #3
+ 8001496:	e0b6      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CFGR, RCC_CFGR_SWS) != 0U)
+ 8001498:	4b5e      	ldr	r3, [pc, #376]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800149a:	691b      	ldr	r3, [r3, #16]
+ 800149c:	f003 0338 	and.w	r3, r3, #56	@ 0x38
+ 80014a0:	2b00      	cmp	r3, #0
+ 80014a2:	d1ee      	bne.n	8001482 <HAL_RCC_DeInit+0x9e>
+    }
+  }
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 80014a4:	f7ff fb9c 	bl	8000be0 <HAL_GetTick>
+ 80014a8:	6078      	str	r0, [r7, #4]
+
+  /* Reset CSION, CSIKERON, HSEON, HSI48ON, HSECSSON, HSIDIV bits */
+  CLEAR_BIT(RCC->CR, RCC_CR_HSEON | RCC_CR_HSIKERON | RCC_CR_HSIDIV | RCC_CR_HSIDIVF | RCC_CR_CSION | RCC_CR_CSIKERON  \
+ 80014aa:	4b5a      	ldr	r3, [pc, #360]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014ac:	681a      	ldr	r2, [r3, #0]
+ 80014ae:	4959      	ldr	r1, [pc, #356]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014b0:	4b5d      	ldr	r3, [pc, #372]	@ (8001628 <HAL_RCC_DeInit+0x244>)
+ 80014b2:	4013      	ands	r3, r2
+ 80014b4:	600b      	str	r3, [r1, #0]
+            | RCC_CR_HSI48ON | RCC_CR_CSSHSEON);
+
+  /* Wait till HSE is disabled */
+  while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != 0U)
+ 80014b6:	e008      	b.n	80014ca <HAL_RCC_DeInit+0xe6>
+  {
+    if ((HAL_GetTick() - tickstart) > HSE_TIMEOUT_VALUE)
+ 80014b8:	f7ff fb92 	bl	8000be0 <HAL_GetTick>
+ 80014bc:	4602      	mov	r2, r0
+ 80014be:	687b      	ldr	r3, [r7, #4]
+ 80014c0:	1ad3      	subs	r3, r2, r3
+ 80014c2:	2b64      	cmp	r3, #100	@ 0x64
+ 80014c4:	d901      	bls.n	80014ca <HAL_RCC_DeInit+0xe6>
+    {
+      return HAL_TIMEOUT;
+ 80014c6:	2303      	movs	r3, #3
+ 80014c8:	e09d      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CR, RCC_CR_HSERDY) != 0U)
+ 80014ca:	4b52      	ldr	r3, [pc, #328]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014cc:	681b      	ldr	r3, [r3, #0]
+ 80014ce:	f403 3300 	and.w	r3, r3, #131072	@ 0x20000
+ 80014d2:	2b00      	cmp	r3, #0
+ 80014d4:	d1f0      	bne.n	80014b8 <HAL_RCC_DeInit+0xd4>
+    }
+  }
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 80014d6:	f7ff fb83 	bl	8000be0 <HAL_GetTick>
+ 80014da:	6078      	str	r0, [r7, #4]
+
+  /* Clear PLLON bit */
+  CLEAR_BIT(RCC->CR, RCC_CR_PLL1ON);
+ 80014dc:	4b4d      	ldr	r3, [pc, #308]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014de:	681b      	ldr	r3, [r3, #0]
+ 80014e0:	4a4c      	ldr	r2, [pc, #304]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014e2:	f023 7380 	bic.w	r3, r3, #16777216	@ 0x1000000
+ 80014e6:	6013      	str	r3, [r2, #0]
+
+  /* Wait till PLL is disabled */
+  while (READ_BIT(RCC->CR, RCC_CR_PLL1RDY) != 0U)
+ 80014e8:	e008      	b.n	80014fc <HAL_RCC_DeInit+0x118>
+  {
+    if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE)
+ 80014ea:	f7ff fb79 	bl	8000be0 <HAL_GetTick>
+ 80014ee:	4602      	mov	r2, r0
+ 80014f0:	687b      	ldr	r3, [r7, #4]
+ 80014f2:	1ad3      	subs	r3, r2, r3
+ 80014f4:	2b02      	cmp	r3, #2
+ 80014f6:	d901      	bls.n	80014fc <HAL_RCC_DeInit+0x118>
+    {
+      return HAL_TIMEOUT;
+ 80014f8:	2303      	movs	r3, #3
+ 80014fa:	e084      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CR, RCC_CR_PLL1RDY) != 0U)
+ 80014fc:	4b45      	ldr	r3, [pc, #276]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80014fe:	681b      	ldr	r3, [r3, #0]
+ 8001500:	f003 7300 	and.w	r3, r3, #33554432	@ 0x2000000
+ 8001504:	2b00      	cmp	r3, #0
+ 8001506:	d1f0      	bne.n	80014ea <HAL_RCC_DeInit+0x106>
+    }
+  }
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 8001508:	f7ff fb6a 	bl	8000be0 <HAL_GetTick>
+ 800150c:	6078      	str	r0, [r7, #4]
+
+  /* Reset PLL2ON bit */
+  CLEAR_BIT(RCC->CR, RCC_CR_PLL2ON);
+ 800150e:	4b41      	ldr	r3, [pc, #260]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001510:	681b      	ldr	r3, [r3, #0]
+ 8001512:	4a40      	ldr	r2, [pc, #256]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001514:	f023 6380 	bic.w	r3, r3, #67108864	@ 0x4000000
+ 8001518:	6013      	str	r3, [r2, #0]
+
+  /* Wait till PLL2 is disabled */
+  while (READ_BIT(RCC->CR, RCC_CR_PLL2RDY) != 0U)
+ 800151a:	e008      	b.n	800152e <HAL_RCC_DeInit+0x14a>
+  {
+    if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE)
+ 800151c:	f7ff fb60 	bl	8000be0 <HAL_GetTick>
+ 8001520:	4602      	mov	r2, r0
+ 8001522:	687b      	ldr	r3, [r7, #4]
+ 8001524:	1ad3      	subs	r3, r2, r3
+ 8001526:	2b02      	cmp	r3, #2
+ 8001528:	d901      	bls.n	800152e <HAL_RCC_DeInit+0x14a>
+    {
+      return HAL_TIMEOUT;
+ 800152a:	2303      	movs	r3, #3
+ 800152c:	e06b      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CR, RCC_CR_PLL2RDY) != 0U)
+ 800152e:	4b39      	ldr	r3, [pc, #228]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001530:	681b      	ldr	r3, [r3, #0]
+ 8001532:	f003 6300 	and.w	r3, r3, #134217728	@ 0x8000000
+ 8001536:	2b00      	cmp	r3, #0
+ 8001538:	d1f0      	bne.n	800151c <HAL_RCC_DeInit+0x138>
+    }
+  }
+
+  /* Get Start Tick */
+  tickstart = HAL_GetTick();
+ 800153a:	f7ff fb51 	bl	8000be0 <HAL_GetTick>
+ 800153e:	6078      	str	r0, [r7, #4]
+
+  /* Reset PLL3 bit */
+  CLEAR_BIT(RCC->CR, RCC_CR_PLL3ON);
+ 8001540:	4b34      	ldr	r3, [pc, #208]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001542:	681b      	ldr	r3, [r3, #0]
+ 8001544:	4a33      	ldr	r2, [pc, #204]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001546:	f023 5380 	bic.w	r3, r3, #268435456	@ 0x10000000
+ 800154a:	6013      	str	r3, [r2, #0]
+
+  /* Wait till PLL3 is disabled */
+  while (READ_BIT(RCC->CR, RCC_CR_PLL3RDY) != 0U)
+ 800154c:	e008      	b.n	8001560 <HAL_RCC_DeInit+0x17c>
+  {
+    if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE)
+ 800154e:	f7ff fb47 	bl	8000be0 <HAL_GetTick>
+ 8001552:	4602      	mov	r2, r0
+ 8001554:	687b      	ldr	r3, [r7, #4]
+ 8001556:	1ad3      	subs	r3, r2, r3
+ 8001558:	2b02      	cmp	r3, #2
+ 800155a:	d901      	bls.n	8001560 <HAL_RCC_DeInit+0x17c>
+    {
+      return HAL_TIMEOUT;
+ 800155c:	2303      	movs	r3, #3
+ 800155e:	e052      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+  while (READ_BIT(RCC->CR, RCC_CR_PLL3RDY) != 0U)
+ 8001560:	4b2c      	ldr	r3, [pc, #176]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001562:	681b      	ldr	r3, [r3, #0]
+ 8001564:	f003 5300 	and.w	r3, r3, #536870912	@ 0x20000000
+ 8001568:	2b00      	cmp	r3, #0
+ 800156a:	d1f0      	bne.n	800154e <HAL_RCC_DeInit+0x16a>
+    }
+  }
+
+#if defined(RCC_D1CFGR_HPRE)
+  /* Reset D1CFGR register */
+  CLEAR_REG(RCC->D1CFGR);
+ 800156c:	4b29      	ldr	r3, [pc, #164]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800156e:	2200      	movs	r2, #0
+ 8001570:	619a      	str	r2, [r3, #24]
+
+  /* Reset D2CFGR register */
+  CLEAR_REG(RCC->D2CFGR);
+ 8001572:	4b28      	ldr	r3, [pc, #160]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001574:	2200      	movs	r2, #0
+ 8001576:	61da      	str	r2, [r3, #28]
+
+  /* Reset D3CFGR register */
+  CLEAR_REG(RCC->D3CFGR);
+ 8001578:	4b26      	ldr	r3, [pc, #152]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800157a:	2200      	movs	r2, #0
+ 800157c:	621a      	str	r2, [r3, #32]
+  /* Reset SRDCFGR register */
+  CLEAR_REG(RCC->SRDCFGR);
+#endif
+
+  /* Reset PLLCKSELR register to default value */
+  RCC->PLLCKSELR = RCC_PLLCKSELR_DIVM1_5 | RCC_PLLCKSELR_DIVM2_5 | RCC_PLLCKSELR_DIVM3_5;
+ 800157e:	4b25      	ldr	r3, [pc, #148]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001580:	4a2a      	ldr	r2, [pc, #168]	@ (800162c <HAL_RCC_DeInit+0x248>)
+ 8001582:	629a      	str	r2, [r3, #40]	@ 0x28
+
+  /* Reset PLLCFGR register to default value */
+  WRITE_REG(RCC->PLLCFGR, 0x01FF0000U);
+ 8001584:	4b23      	ldr	r3, [pc, #140]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001586:	4a2a      	ldr	r2, [pc, #168]	@ (8001630 <HAL_RCC_DeInit+0x24c>)
+ 8001588:	62da      	str	r2, [r3, #44]	@ 0x2c
+
+  /* Reset PLL1DIVR register to default value */
+  WRITE_REG(RCC->PLL1DIVR, 0x01010280U);
+ 800158a:	4b22      	ldr	r3, [pc, #136]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800158c:	4a29      	ldr	r2, [pc, #164]	@ (8001634 <HAL_RCC_DeInit+0x250>)
+ 800158e:	631a      	str	r2, [r3, #48]	@ 0x30
+
+  /* Reset PLL1FRACR register */
+  CLEAR_REG(RCC->PLL1FRACR);
+ 8001590:	4b20      	ldr	r3, [pc, #128]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001592:	2200      	movs	r2, #0
+ 8001594:	635a      	str	r2, [r3, #52]	@ 0x34
+
+  /* Reset PLL2DIVR register to default value */
+  WRITE_REG(RCC->PLL2DIVR, 0x01010280U);
+ 8001596:	4b1f      	ldr	r3, [pc, #124]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 8001598:	4a26      	ldr	r2, [pc, #152]	@ (8001634 <HAL_RCC_DeInit+0x250>)
+ 800159a:	639a      	str	r2, [r3, #56]	@ 0x38
+
+  /* Reset PLL2FRACR register */
+  CLEAR_REG(RCC->PLL2FRACR);
+ 800159c:	4b1d      	ldr	r3, [pc, #116]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 800159e:	2200      	movs	r2, #0
+ 80015a0:	63da      	str	r2, [r3, #60]	@ 0x3c
+
+  /* Reset PLL3DIVR register to default value */
+  WRITE_REG(RCC->PLL3DIVR, 0x01010280U);
+ 80015a2:	4b1c      	ldr	r3, [pc, #112]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015a4:	4a23      	ldr	r2, [pc, #140]	@ (8001634 <HAL_RCC_DeInit+0x250>)
+ 80015a6:	641a      	str	r2, [r3, #64]	@ 0x40
+
+  /* Reset PLL3FRACR register */
+  CLEAR_REG(RCC->PLL3FRACR);
+ 80015a8:	4b1a      	ldr	r3, [pc, #104]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015aa:	2200      	movs	r2, #0
+ 80015ac:	645a      	str	r2, [r3, #68]	@ 0x44
+  /* Reset HSEEXT  */
+  CLEAR_BIT(RCC->CR, RCC_CR_HSEEXT);
+#endif /* RCC_CR_HSEEXT */
+
+  /* Reset HSEBYP bit */
+  CLEAR_BIT(RCC->CR, RCC_CR_HSEBYP);
+ 80015ae:	4b19      	ldr	r3, [pc, #100]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015b0:	681b      	ldr	r3, [r3, #0]
+ 80015b2:	4a18      	ldr	r2, [pc, #96]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015b4:	f423 2380 	bic.w	r3, r3, #262144	@ 0x40000
+ 80015b8:	6013      	str	r3, [r2, #0]
+
+  /* Disable all interrupts */
+  CLEAR_REG(RCC->CIER);
+ 80015ba:	4b16      	ldr	r3, [pc, #88]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015bc:	2200      	movs	r2, #0
+ 80015be:	661a      	str	r2, [r3, #96]	@ 0x60
+
+  /* Clear all interrupts flags */
+  WRITE_REG(RCC->CICR, 0xFFFFFFFFU);
+ 80015c0:	4b14      	ldr	r3, [pc, #80]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015c2:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 80015c6:	669a      	str	r2, [r3, #104]	@ 0x68
+
+  /* Reset all RSR flags */
+  SET_BIT(RCC->RSR, RCC_RSR_RMVF);
+ 80015c8:	4b12      	ldr	r3, [pc, #72]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015ca:	f8d3 30d0 	ldr.w	r3, [r3, #208]	@ 0xd0
+ 80015ce:	4a11      	ldr	r2, [pc, #68]	@ (8001614 <HAL_RCC_DeInit+0x230>)
+ 80015d0:	f443 3380 	orr.w	r3, r3, #65536	@ 0x10000
+ 80015d4:	f8c2 30d0 	str.w	r3, [r2, #208]	@ 0xd0
+
+  /* Decreasing the number of wait states because of lower CPU frequency */
+  if (FLASH_LATENCY_DEFAULT  < __HAL_FLASH_GET_LATENCY())
+ 80015d8:	4b0d      	ldr	r3, [pc, #52]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80015da:	681b      	ldr	r3, [r3, #0]
+ 80015dc:	f003 0308 	and.w	r3, r3, #8
+ 80015e0:	2b00      	cmp	r3, #0
+ 80015e2:	d00f      	beq.n	8001604 <HAL_RCC_DeInit+0x220>
+  {
+    /* Program the new number of wait states to the LATENCY bits in the FLASH_ACR register */
+    __HAL_FLASH_SET_LATENCY(FLASH_LATENCY_DEFAULT);
+ 80015e4:	4b0a      	ldr	r3, [pc, #40]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80015e6:	681b      	ldr	r3, [r3, #0]
+ 80015e8:	f023 030f 	bic.w	r3, r3, #15
+ 80015ec:	4a08      	ldr	r2, [pc, #32]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80015ee:	f043 0307 	orr.w	r3, r3, #7
+ 80015f2:	6013      	str	r3, [r2, #0]
+
+    /* Check that the new number of wait states is taken into account to access the Flash
+    memory by reading the FLASH_ACR register */
+    if (__HAL_FLASH_GET_LATENCY() != FLASH_LATENCY_DEFAULT)
+ 80015f4:	4b06      	ldr	r3, [pc, #24]	@ (8001610 <HAL_RCC_DeInit+0x22c>)
+ 80015f6:	681b      	ldr	r3, [r3, #0]
+ 80015f8:	f003 030f 	and.w	r3, r3, #15
+ 80015fc:	2b07      	cmp	r3, #7
+ 80015fe:	d001      	beq.n	8001604 <HAL_RCC_DeInit+0x220>
+    {
+      return HAL_ERROR;
+ 8001600:	2301      	movs	r3, #1
+ 8001602:	e000      	b.n	8001606 <HAL_RCC_DeInit+0x222>
+    }
+
+  }
+
+  return HAL_OK;
+ 8001604:	2300      	movs	r3, #0
+}
+ 8001606:	4618      	mov	r0, r3
+ 8001608:	3708      	adds	r7, #8
+ 800160a:	46bd      	mov	sp, r7
+ 800160c:	bd80      	pop	{r7, pc}
+ 800160e:	bf00      	nop
+ 8001610:	52002000 	.word	0x52002000
+ 8001614:	58024400 	.word	0x58024400
+ 8001618:	24000000 	.word	0x24000000
+ 800161c:	03d09000 	.word	0x03d09000
+ 8001620:	24000004 	.word	0x24000004
+ 8001624:	24000008 	.word	0x24000008
+ 8001628:	fff6ed45 	.word	0xfff6ed45
+ 800162c:	02020200 	.word	0x02020200
+ 8001630:	01ff0000 	.word	0x01ff0000
+ 8001634:	01010280 	.word	0x01010280
+
+08001638 <HAL_RCC_GetSysClockFreq>:
+  *
+  *
+  * @retval SYSCLK frequency
+  */
+uint32_t HAL_RCC_GetSysClockFreq(void)
+{
+ 8001638:	b480      	push	{r7}
+ 800163a:	b089      	sub	sp, #36	@ 0x24
+ 800163c:	af00      	add	r7, sp, #0
+  float_t fracn1, pllvco;
+  uint32_t sysclockfreq;
+
+  /* Get SYSCLK source -------------------------------------------------------*/
+
+  switch (RCC->CFGR & RCC_CFGR_SWS)
+ 800163e:	4bb3      	ldr	r3, [pc, #716]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 8001640:	691b      	ldr	r3, [r3, #16]
+ 8001642:	f003 0338 	and.w	r3, r3, #56	@ 0x38
+ 8001646:	2b18      	cmp	r3, #24
+ 8001648:	f200 8155 	bhi.w	80018f6 <HAL_RCC_GetSysClockFreq+0x2be>
+ 800164c:	a201      	add	r2, pc, #4	@ (adr r2, 8001654 <HAL_RCC_GetSysClockFreq+0x1c>)
+ 800164e:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 8001652:	bf00      	nop
+ 8001654:	080016b9 	.word	0x080016b9
+ 8001658:	080018f7 	.word	0x080018f7
+ 800165c:	080018f7 	.word	0x080018f7
+ 8001660:	080018f7 	.word	0x080018f7
+ 8001664:	080018f7 	.word	0x080018f7
+ 8001668:	080018f7 	.word	0x080018f7
+ 800166c:	080018f7 	.word	0x080018f7
+ 8001670:	080018f7 	.word	0x080018f7
+ 8001674:	080016df 	.word	0x080016df
+ 8001678:	080018f7 	.word	0x080018f7
+ 800167c:	080018f7 	.word	0x080018f7
+ 8001680:	080018f7 	.word	0x080018f7
+ 8001684:	080018f7 	.word	0x080018f7
+ 8001688:	080018f7 	.word	0x080018f7
+ 800168c:	080018f7 	.word	0x080018f7
+ 8001690:	080018f7 	.word	0x080018f7
+ 8001694:	080016e5 	.word	0x080016e5
+ 8001698:	080018f7 	.word	0x080018f7
+ 800169c:	080018f7 	.word	0x080018f7
+ 80016a0:	080018f7 	.word	0x080018f7
+ 80016a4:	080018f7 	.word	0x080018f7
+ 80016a8:	080018f7 	.word	0x080018f7
+ 80016ac:	080018f7 	.word	0x080018f7
+ 80016b0:	080018f7 	.word	0x080018f7
+ 80016b4:	080016eb 	.word	0x080016eb
+  {
+    case RCC_CFGR_SWS_HSI:  /* HSI used as system clock source */
+
+      if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIV) != 0U)
+ 80016b8:	4b94      	ldr	r3, [pc, #592]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80016ba:	681b      	ldr	r3, [r3, #0]
+ 80016bc:	f003 0320 	and.w	r3, r3, #32
+ 80016c0:	2b00      	cmp	r3, #0
+ 80016c2:	d009      	beq.n	80016d8 <HAL_RCC_GetSysClockFreq+0xa0>
+      {
+        sysclockfreq = (uint32_t)(HSI_VALUE >> (__HAL_RCC_GET_HSI_DIVIDER() >> 3));
+ 80016c4:	4b91      	ldr	r3, [pc, #580]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80016c6:	681b      	ldr	r3, [r3, #0]
+ 80016c8:	08db      	lsrs	r3, r3, #3
+ 80016ca:	f003 0303 	and.w	r3, r3, #3
+ 80016ce:	4a90      	ldr	r2, [pc, #576]	@ (8001910 <HAL_RCC_GetSysClockFreq+0x2d8>)
+ 80016d0:	fa22 f303 	lsr.w	r3, r2, r3
+ 80016d4:	61bb      	str	r3, [r7, #24]
+      else
+      {
+        sysclockfreq = (uint32_t) HSI_VALUE;
+      }
+
+      break;
+ 80016d6:	e111      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+        sysclockfreq = (uint32_t) HSI_VALUE;
+ 80016d8:	4b8d      	ldr	r3, [pc, #564]	@ (8001910 <HAL_RCC_GetSysClockFreq+0x2d8>)
+ 80016da:	61bb      	str	r3, [r7, #24]
+      break;
+ 80016dc:	e10e      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+
+    case RCC_CFGR_SWS_CSI:  /* CSI used as system clock  source */
+      sysclockfreq = CSI_VALUE;
+ 80016de:	4b8d      	ldr	r3, [pc, #564]	@ (8001914 <HAL_RCC_GetSysClockFreq+0x2dc>)
+ 80016e0:	61bb      	str	r3, [r7, #24]
+      break;
+ 80016e2:	e10b      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+
+    case RCC_CFGR_SWS_HSE:  /* HSE used as system clock  source */
+      sysclockfreq = HSE_VALUE;
+ 80016e4:	4b8c      	ldr	r3, [pc, #560]	@ (8001918 <HAL_RCC_GetSysClockFreq+0x2e0>)
+ 80016e6:	61bb      	str	r3, [r7, #24]
+      break;
+ 80016e8:	e108      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+    case RCC_CFGR_SWS_PLL1:  /* PLL1 used as system clock  source */
+
+      /* PLL_VCO = (HSE_VALUE or HSI_VALUE or CSI_VALUE/ PLLM) * PLLN
+      SYSCLK = PLL_VCO / PLLR
+      */
+      pllsource = (RCC->PLLCKSELR & RCC_PLLCKSELR_PLLSRC);
+ 80016ea:	4b88      	ldr	r3, [pc, #544]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80016ec:	6a9b      	ldr	r3, [r3, #40]	@ 0x28
+ 80016ee:	f003 0303 	and.w	r3, r3, #3
+ 80016f2:	617b      	str	r3, [r7, #20]
+      pllm = ((RCC->PLLCKSELR & RCC_PLLCKSELR_DIVM1) >> 4)  ;
+ 80016f4:	4b85      	ldr	r3, [pc, #532]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80016f6:	6a9b      	ldr	r3, [r3, #40]	@ 0x28
+ 80016f8:	091b      	lsrs	r3, r3, #4
+ 80016fa:	f003 033f 	and.w	r3, r3, #63	@ 0x3f
+ 80016fe:	613b      	str	r3, [r7, #16]
+      pllfracen = ((RCC-> PLLCFGR & RCC_PLLCFGR_PLL1FRACEN) >> RCC_PLLCFGR_PLL1FRACEN_Pos);
+ 8001700:	4b82      	ldr	r3, [pc, #520]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 8001702:	6adb      	ldr	r3, [r3, #44]	@ 0x2c
+ 8001704:	f003 0301 	and.w	r3, r3, #1
+ 8001708:	60fb      	str	r3, [r7, #12]
+      fracn1 = (float_t)(uint32_t)(pllfracen * ((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACN1) >> 3));
+ 800170a:	4b80      	ldr	r3, [pc, #512]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 800170c:	6b5b      	ldr	r3, [r3, #52]	@ 0x34
+ 800170e:	08db      	lsrs	r3, r3, #3
+ 8001710:	f3c3 030c 	ubfx	r3, r3, #0, #13
+ 8001714:	68fa      	ldr	r2, [r7, #12]
+ 8001716:	fb02 f303 	mul.w	r3, r2, r3
+ 800171a:	ee07 3a90 	vmov	s15, r3
+ 800171e:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 8001722:	edc7 7a02 	vstr	s15, [r7, #8]
+
+      if (pllm != 0U)
+ 8001726:	693b      	ldr	r3, [r7, #16]
+ 8001728:	2b00      	cmp	r3, #0
+ 800172a:	f000 80e1 	beq.w	80018f0 <HAL_RCC_GetSysClockFreq+0x2b8>
+      {
+        switch (pllsource)
+ 800172e:	697b      	ldr	r3, [r7, #20]
+ 8001730:	2b02      	cmp	r3, #2
+ 8001732:	f000 8083 	beq.w	800183c <HAL_RCC_GetSysClockFreq+0x204>
+ 8001736:	697b      	ldr	r3, [r7, #20]
+ 8001738:	2b02      	cmp	r3, #2
+ 800173a:	f200 80a1 	bhi.w	8001880 <HAL_RCC_GetSysClockFreq+0x248>
+ 800173e:	697b      	ldr	r3, [r7, #20]
+ 8001740:	2b00      	cmp	r3, #0
+ 8001742:	d003      	beq.n	800174c <HAL_RCC_GetSysClockFreq+0x114>
+ 8001744:	697b      	ldr	r3, [r7, #20]
+ 8001746:	2b01      	cmp	r3, #1
+ 8001748:	d056      	beq.n	80017f8 <HAL_RCC_GetSysClockFreq+0x1c0>
+ 800174a:	e099      	b.n	8001880 <HAL_RCC_GetSysClockFreq+0x248>
+        {
+          case RCC_PLLSOURCE_HSI:  /* HSI used as PLL clock source */
+
+            if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIV) != 0U)
+ 800174c:	4b6f      	ldr	r3, [pc, #444]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 800174e:	681b      	ldr	r3, [r3, #0]
+ 8001750:	f003 0320 	and.w	r3, r3, #32
+ 8001754:	2b00      	cmp	r3, #0
+ 8001756:	d02d      	beq.n	80017b4 <HAL_RCC_GetSysClockFreq+0x17c>
+            {
+              hsivalue = (HSI_VALUE >> (__HAL_RCC_GET_HSI_DIVIDER() >> 3));
+ 8001758:	4b6c      	ldr	r3, [pc, #432]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 800175a:	681b      	ldr	r3, [r3, #0]
+ 800175c:	08db      	lsrs	r3, r3, #3
+ 800175e:	f003 0303 	and.w	r3, r3, #3
+ 8001762:	4a6b      	ldr	r2, [pc, #428]	@ (8001910 <HAL_RCC_GetSysClockFreq+0x2d8>)
+ 8001764:	fa22 f303 	lsr.w	r3, r2, r3
+ 8001768:	607b      	str	r3, [r7, #4]
+              pllvco = ((float_t)hsivalue / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+ 800176a:	687b      	ldr	r3, [r7, #4]
+ 800176c:	ee07 3a90 	vmov	s15, r3
+ 8001770:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 8001774:	693b      	ldr	r3, [r7, #16]
+ 8001776:	ee07 3a90 	vmov	s15, r3
+ 800177a:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 800177e:	ee86 7aa7 	vdiv.f32	s14, s13, s15
+ 8001782:	4b62      	ldr	r3, [pc, #392]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 8001784:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8001786:	f3c3 0308 	ubfx	r3, r3, #0, #9
+ 800178a:	ee07 3a90 	vmov	s15, r3
+ 800178e:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 8001792:	ed97 6a02 	vldr	s12, [r7, #8]
+ 8001796:	eddf 5a61 	vldr	s11, [pc, #388]	@ 800191c <HAL_RCC_GetSysClockFreq+0x2e4>
+ 800179a:	eec6 7a25 	vdiv.f32	s15, s12, s11
+ 800179e:	ee76 7aa7 	vadd.f32	s15, s13, s15
+ 80017a2:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
+ 80017a6:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 80017aa:	ee67 7a27 	vmul.f32	s15, s14, s15
+ 80017ae:	edc7 7a07 	vstr	s15, [r7, #28]
+            }
+            else
+            {
+              pllvco = ((float_t)HSI_VALUE / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+            }
+            break;
+ 80017b2:	e087      	b.n	80018c4 <HAL_RCC_GetSysClockFreq+0x28c>
+              pllvco = ((float_t)HSI_VALUE / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+ 80017b4:	693b      	ldr	r3, [r7, #16]
+ 80017b6:	ee07 3a90 	vmov	s15, r3
+ 80017ba:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 80017be:	eddf 6a58 	vldr	s13, [pc, #352]	@ 8001920 <HAL_RCC_GetSysClockFreq+0x2e8>
+ 80017c2:	ee86 7aa7 	vdiv.f32	s14, s13, s15
+ 80017c6:	4b51      	ldr	r3, [pc, #324]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80017c8:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 80017ca:	f3c3 0308 	ubfx	r3, r3, #0, #9
+ 80017ce:	ee07 3a90 	vmov	s15, r3
+ 80017d2:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 80017d6:	ed97 6a02 	vldr	s12, [r7, #8]
+ 80017da:	eddf 5a50 	vldr	s11, [pc, #320]	@ 800191c <HAL_RCC_GetSysClockFreq+0x2e4>
+ 80017de:	eec6 7a25 	vdiv.f32	s15, s12, s11
+ 80017e2:	ee76 7aa7 	vadd.f32	s15, s13, s15
+ 80017e6:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
+ 80017ea:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 80017ee:	ee67 7a27 	vmul.f32	s15, s14, s15
+ 80017f2:	edc7 7a07 	vstr	s15, [r7, #28]
+            break;
+ 80017f6:	e065      	b.n	80018c4 <HAL_RCC_GetSysClockFreq+0x28c>
+
+          case RCC_PLLSOURCE_CSI:  /* CSI used as PLL clock source */
+            pllvco = ((float_t)CSI_VALUE / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+ 80017f8:	693b      	ldr	r3, [r7, #16]
+ 80017fa:	ee07 3a90 	vmov	s15, r3
+ 80017fe:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 8001802:	eddf 6a48 	vldr	s13, [pc, #288]	@ 8001924 <HAL_RCC_GetSysClockFreq+0x2ec>
+ 8001806:	ee86 7aa7 	vdiv.f32	s14, s13, s15
+ 800180a:	4b40      	ldr	r3, [pc, #256]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 800180c:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 800180e:	f3c3 0308 	ubfx	r3, r3, #0, #9
+ 8001812:	ee07 3a90 	vmov	s15, r3
+ 8001816:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 800181a:	ed97 6a02 	vldr	s12, [r7, #8]
+ 800181e:	eddf 5a3f 	vldr	s11, [pc, #252]	@ 800191c <HAL_RCC_GetSysClockFreq+0x2e4>
+ 8001822:	eec6 7a25 	vdiv.f32	s15, s12, s11
+ 8001826:	ee76 7aa7 	vadd.f32	s15, s13, s15
+ 800182a:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
+ 800182e:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 8001832:	ee67 7a27 	vmul.f32	s15, s14, s15
+ 8001836:	edc7 7a07 	vstr	s15, [r7, #28]
+            break;
+ 800183a:	e043      	b.n	80018c4 <HAL_RCC_GetSysClockFreq+0x28c>
+
+          case RCC_PLLSOURCE_HSE:  /* HSE used as PLL clock source */
+            pllvco = ((float_t)HSE_VALUE / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+ 800183c:	693b      	ldr	r3, [r7, #16]
+ 800183e:	ee07 3a90 	vmov	s15, r3
+ 8001842:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 8001846:	eddf 6a38 	vldr	s13, [pc, #224]	@ 8001928 <HAL_RCC_GetSysClockFreq+0x2f0>
+ 800184a:	ee86 7aa7 	vdiv.f32	s14, s13, s15
+ 800184e:	4b2f      	ldr	r3, [pc, #188]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 8001850:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8001852:	f3c3 0308 	ubfx	r3, r3, #0, #9
+ 8001856:	ee07 3a90 	vmov	s15, r3
+ 800185a:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 800185e:	ed97 6a02 	vldr	s12, [r7, #8]
+ 8001862:	eddf 5a2e 	vldr	s11, [pc, #184]	@ 800191c <HAL_RCC_GetSysClockFreq+0x2e4>
+ 8001866:	eec6 7a25 	vdiv.f32	s15, s12, s11
+ 800186a:	ee76 7aa7 	vadd.f32	s15, s13, s15
+ 800186e:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
+ 8001872:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 8001876:	ee67 7a27 	vmul.f32	s15, s14, s15
+ 800187a:	edc7 7a07 	vstr	s15, [r7, #28]
+            break;
+ 800187e:	e021      	b.n	80018c4 <HAL_RCC_GetSysClockFreq+0x28c>
+
+          default:
+            pllvco = ((float_t)CSI_VALUE / (float_t)pllm) * ((float_t)(uint32_t)(RCC->PLL1DIVR & RCC_PLL1DIVR_N1) + (fracn1 / (float_t)0x2000) + (float_t)1);
+ 8001880:	693b      	ldr	r3, [r7, #16]
+ 8001882:	ee07 3a90 	vmov	s15, r3
+ 8001886:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 800188a:	eddf 6a26 	vldr	s13, [pc, #152]	@ 8001924 <HAL_RCC_GetSysClockFreq+0x2ec>
+ 800188e:	ee86 7aa7 	vdiv.f32	s14, s13, s15
+ 8001892:	4b1e      	ldr	r3, [pc, #120]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 8001894:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8001896:	f3c3 0308 	ubfx	r3, r3, #0, #9
+ 800189a:	ee07 3a90 	vmov	s15, r3
+ 800189e:	eef8 6a67 	vcvt.f32.u32	s13, s15
+ 80018a2:	ed97 6a02 	vldr	s12, [r7, #8]
+ 80018a6:	eddf 5a1d 	vldr	s11, [pc, #116]	@ 800191c <HAL_RCC_GetSysClockFreq+0x2e4>
+ 80018aa:	eec6 7a25 	vdiv.f32	s15, s12, s11
+ 80018ae:	ee76 7aa7 	vadd.f32	s15, s13, s15
+ 80018b2:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
+ 80018b6:	ee77 7aa6 	vadd.f32	s15, s15, s13
+ 80018ba:	ee67 7a27 	vmul.f32	s15, s14, s15
+ 80018be:	edc7 7a07 	vstr	s15, [r7, #28]
+            break;
+ 80018c2:	bf00      	nop
+        }
+        pllp = (((RCC->PLL1DIVR & RCC_PLL1DIVR_P1) >> 9) + 1U) ;
+ 80018c4:	4b11      	ldr	r3, [pc, #68]	@ (800190c <HAL_RCC_GetSysClockFreq+0x2d4>)
+ 80018c6:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 80018c8:	0a5b      	lsrs	r3, r3, #9
+ 80018ca:	f003 037f 	and.w	r3, r3, #127	@ 0x7f
+ 80018ce:	3301      	adds	r3, #1
+ 80018d0:	603b      	str	r3, [r7, #0]
+        sysclockfreq = (uint32_t)(float_t)(pllvco / (float_t)pllp);
+ 80018d2:	683b      	ldr	r3, [r7, #0]
+ 80018d4:	ee07 3a90 	vmov	s15, r3
+ 80018d8:	eeb8 7a67 	vcvt.f32.u32	s14, s15
+ 80018dc:	edd7 6a07 	vldr	s13, [r7, #28]
+ 80018e0:	eec6 7a87 	vdiv.f32	s15, s13, s14
+ 80018e4:	eefc 7ae7 	vcvt.u32.f32	s15, s15
+ 80018e8:	ee17 3a90 	vmov	r3, s15
+ 80018ec:	61bb      	str	r3, [r7, #24]
+      }
+      else
+      {
+        sysclockfreq = 0U;
+      }
+      break;
+ 80018ee:	e005      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+        sysclockfreq = 0U;
+ 80018f0:	2300      	movs	r3, #0
+ 80018f2:	61bb      	str	r3, [r7, #24]
+      break;
+ 80018f4:	e002      	b.n	80018fc <HAL_RCC_GetSysClockFreq+0x2c4>
+
+    default:
+      sysclockfreq = CSI_VALUE;
+ 80018f6:	4b07      	ldr	r3, [pc, #28]	@ (8001914 <HAL_RCC_GetSysClockFreq+0x2dc>)
+ 80018f8:	61bb      	str	r3, [r7, #24]
+      break;
+ 80018fa:	bf00      	nop
+  }
+
+  return sysclockfreq;
+ 80018fc:	69bb      	ldr	r3, [r7, #24]
+}
+ 80018fe:	4618      	mov	r0, r3
+ 8001900:	3724      	adds	r7, #36	@ 0x24
+ 8001902:	46bd      	mov	sp, r7
+ 8001904:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8001908:	4770      	bx	lr
+ 800190a:	bf00      	nop
+ 800190c:	58024400 	.word	0x58024400
+ 8001910:	03d09000 	.word	0x03d09000
+ 8001914:	003d0900 	.word	0x003d0900
+ 8001918:	017d7840 	.word	0x017d7840
+ 800191c:	46000000 	.word	0x46000000
+ 8001920:	4c742400 	.word	0x4c742400
+ 8001924:	4a742400 	.word	0x4a742400
+ 8001928:	4bbebc20 	.word	0x4bbebc20
+
+0800192c <memset>:
+ 800192c:	4402      	add	r2, r0
+ 800192e:	4603      	mov	r3, r0
+ 8001930:	4293      	cmp	r3, r2
+ 8001932:	d100      	bne.n	8001936 <memset+0xa>
+ 8001934:	4770      	bx	lr
+ 8001936:	f803 1b01 	strb.w	r1, [r3], #1
+ 800193a:	e7f9      	b.n	8001930 <memset+0x4>
+
+0800193c <__libc_init_array>:
+ 800193c:	b570      	push	{r4, r5, r6, lr}
+ 800193e:	4d0d      	ldr	r5, [pc, #52]	@ (8001974 <__libc_init_array+0x38>)
+ 8001940:	4c0d      	ldr	r4, [pc, #52]	@ (8001978 <__libc_init_array+0x3c>)
+ 8001942:	1b64      	subs	r4, r4, r5
+ 8001944:	10a4      	asrs	r4, r4, #2
+ 8001946:	2600      	movs	r6, #0
+ 8001948:	42a6      	cmp	r6, r4
+ 800194a:	d109      	bne.n	8001960 <__libc_init_array+0x24>
+ 800194c:	4d0b      	ldr	r5, [pc, #44]	@ (800197c <__libc_init_array+0x40>)
+ 800194e:	4c0c      	ldr	r4, [pc, #48]	@ (8001980 <__libc_init_array+0x44>)
+ 8001950:	f000 f818 	bl	8001984 <_init>
+ 8001954:	1b64      	subs	r4, r4, r5
+ 8001956:	10a4      	asrs	r4, r4, #2
+ 8001958:	2600      	movs	r6, #0
+ 800195a:	42a6      	cmp	r6, r4
+ 800195c:	d105      	bne.n	800196a <__libc_init_array+0x2e>
+ 800195e:	bd70      	pop	{r4, r5, r6, pc}
+ 8001960:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8001964:	4798      	blx	r3
+ 8001966:	3601      	adds	r6, #1
+ 8001968:	e7ee      	b.n	8001948 <__libc_init_array+0xc>
+ 800196a:	f855 3b04 	ldr.w	r3, [r5], #4
+ 800196e:	4798      	blx	r3
+ 8001970:	3601      	adds	r6, #1
+ 8001972:	e7f2      	b.n	800195a <__libc_init_array+0x1e>
+ 8001974:	080019ac 	.word	0x080019ac
+ 8001978:	080019ac 	.word	0x080019ac
+ 800197c:	080019ac 	.word	0x080019ac
+ 8001980:	080019b0 	.word	0x080019b0
+
+08001984 <_init>:
+ 8001984:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8001986:	bf00      	nop
+ 8001988:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800198a:	bc08      	pop	{r3}
+ 800198c:	469e      	mov	lr, r3
+ 800198e:	4770      	bx	lr
+
+08001990 <_fini>:
+ 8001990:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8001992:	bf00      	nop
+ 8001994:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8001996:	bc08      	pop	{r3}
+ 8001998:	469e      	mov	lr, r3
+ 800199a:	4770      	bx	lr

@@ -1,0 +1,353 @@
+#include "main.h"
+#include <stdint.h>
+#include <string.h>
+#include "core_cm7.h"
+#include "stm32h7xx_hal_flash_ex.h"
+
+#ifndef FLASH_BANK_1
+#define FLASH_BANK_1 0x01U
+#endif
+
+#ifndef FLASH_BANK_2
+#define FLASH_BANK_2 0x02U
+#endif
+
+#ifndef FLASH_VOLTAGE_RANGE_3
+#define FLASH_VOLTAGE_RANGE_3 0x00000002U
+#endif
+
+typedef struct
+{
+  uint32_t magic;
+  uint32_t image_size;
+  uint32_t image_crc32;
+  uint32_t reserved[5];
+} boot_metadata_t;
+
+#define BOOTLOADER_FLASH_BASE      0x08000000U
+#define BOOTLOADER_FLASH_SIZE      0x00020000U /* 128KB */
+
+#define BOOT_STAGING_BASE          0x08020000U
+#define BOOT_STAGING_SIZE          0x000E0000U /* 896KB */
+
+#define BOOT_APPLICATION_BASE      0x08100000U
+#define BOOT_APPLICATION_SIZE      0x000E0000U /* 896KB */
+
+#define BOOT_METADATA_BASE         0x081E0000U
+#define BOOT_METADATA_SIZE         0x00020000U /* 128KB reserved */
+
+#define BOOT_META_MAGIC            0x4F544142U /* 'OTAB' */
+
+#define BOOT_FLASH_SECTOR_SIZE     0x00004000U /* 16KB */
+#define BOOT_FLASHWORD_SIZE        32U         /* 256-bit flashword */
+#define BOOT_ERASE_VOLTAGE_RANGE   FLASH_VOLTAGE_RANGE_3
+
+#define BOOT_APP_STACK_BASE        0x24000000U
+#define BOOT_APP_STACK_LIMIT       0x24080000U
+
+static void bootloader_system_reset(void);
+static void bootloader_rollback_version(void);
+
+static uint32_t bootloader_read_word(uint32_t address)
+{
+  return *(volatile uint32_t *)address;
+}
+
+static uint32_t bootloader_compute_crc32(uint32_t address, uint32_t length)
+{
+  const uint8_t *data = (const uint8_t *)address;
+  uint32_t crc = 0xFFFFFFFFU;
+
+  while (length-- != 0U)
+  {
+    crc ^= (uint32_t)(*data++);
+
+    for (uint32_t bit = 0U; bit < 8U; bit++)
+    {
+      uint32_t mask = (uint32_t)-(int32_t)(crc & 1U);
+      crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+    }
+  }
+
+  return ~crc;
+}
+
+static uint32_t bootloader_get_flash_bank(uint32_t address)
+{
+  return (address < BOOT_APPLICATION_BASE) ? FLASH_BANK_1 : FLASH_BANK_2;
+}
+
+static uint32_t bootloader_get_flash_sector(uint32_t address)
+{
+  return (address - BOOTLOADER_FLASH_BASE) / BOOT_FLASH_SECTOR_SIZE;
+}
+
+static uint8_t bootloader_is_application_image_valid(uint32_t app_base)
+{
+  uint32_t app_stack = bootloader_read_word(app_base);
+  uint32_t app_reset = bootloader_read_word(app_base + 4U);
+
+  if ((app_stack < BOOT_APP_STACK_BASE) || (app_stack > BOOT_APP_STACK_LIMIT))
+  {
+    return 0U;
+  }
+
+  if ((app_stack & 0x7U) != 0U)
+  {
+    return 0U;
+  }
+
+  if ((app_reset & 0x1U) == 0U)
+  {
+    return 0U;
+  }
+
+  if ((app_reset < app_base) || (app_reset >= (app_base + BOOT_APPLICATION_SIZE)))
+  {
+    return 0U;
+  }
+
+  return 1U;
+}
+
+static uint8_t bootloader_is_staging_image_ready(uint32_t *image_size,
+                                                 uint32_t *image_crc32)
+{
+  const boot_metadata_t *metadata = (const boot_metadata_t *)BOOT_METADATA_BASE;
+
+  if (metadata->magic != BOOT_META_MAGIC)
+  {
+    return 0U;
+  }
+
+  if ((metadata->image_size == 0U) ||
+      (metadata->image_size > BOOT_APPLICATION_SIZE) ||
+      (metadata->image_size > BOOT_STAGING_SIZE))
+  {
+    return 0U;
+  }
+
+  if (!bootloader_is_application_image_valid(BOOT_STAGING_BASE))
+  {
+    return 0U;
+  }
+
+  if ((metadata->image_crc32 != 0U) &&
+      (bootloader_compute_crc32(BOOT_STAGING_BASE, metadata->image_size) != metadata->image_crc32))
+  {
+    return 0U;
+  }
+
+  if (image_size != NULL)
+  {
+    *image_size = metadata->image_size;
+  }
+
+  if (image_crc32 != NULL)
+  {
+    *image_crc32 = metadata->image_crc32;
+  }
+
+  return 1U;
+}
+
+static uint8_t bootloader_erase_flash_region(uint32_t address, uint32_t length)
+{
+  FLASH_EraseInitTypeDef erase = {0};
+  uint32_t sector_error = 0U;
+  uint32_t start_sector;
+  uint32_t end_sector;
+
+  if (length == 0U)
+  {
+    return 1U;
+  }
+
+  start_sector = bootloader_get_flash_sector(address);
+  end_sector = bootloader_get_flash_sector(address + length - 1U);
+
+  erase.TypeErase = FLASH_TYPEERASE_SECTORS;
+  erase.Banks = bootloader_get_flash_bank(address);
+  erase.Sector = start_sector;
+  erase.NbSectors = (end_sector - start_sector) + 1U;
+  erase.VoltageRange = BOOT_ERASE_VOLTAGE_RANGE;
+
+  if (HAL_FLASHEx_Erase(&erase, &sector_error) != HAL_OK)
+  {
+    return 0U;
+  }
+
+  return 1U;
+}
+
+static uint8_t bootloader_program_flash_region(uint32_t destination,
+                                               uint32_t source,
+                                               uint32_t length)
+{
+  uint8_t flashword[BOOT_FLASHWORD_SIZE] __attribute__((aligned(32)));
+  uint32_t remaining = length;
+
+  while (remaining != 0U)
+  {
+    uint32_t chunk = (remaining > BOOT_FLASHWORD_SIZE) ? BOOT_FLASHWORD_SIZE : remaining;
+
+    memset(flashword, 0xFF, sizeof(flashword));
+
+    for (uint32_t index = 0U; index < chunk; index++)
+    {
+      flashword[index] = *((const uint8_t *)source + index);
+    }
+
+    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_FLASHWORD,
+                          destination,
+                          (uint32_t)flashword) != HAL_OK)
+    {
+      return 0U;
+    }
+
+    destination += BOOT_FLASHWORD_SIZE;
+    source += BOOT_FLASHWORD_SIZE;
+
+    if (remaining > BOOT_FLASHWORD_SIZE)
+    {
+      remaining -= BOOT_FLASHWORD_SIZE;
+    }
+    else
+    {
+      remaining = 0U;
+    }
+  }
+
+  return 1U;
+}
+
+static uint8_t bootloader_clear_metadata(void)
+{
+  return bootloader_erase_flash_region(BOOT_METADATA_BASE, BOOT_METADATA_SIZE);
+}
+
+static uint8_t bootloader_copy_staging_image(void)
+{
+  uint32_t image_size = 0U;
+  uint32_t image_crc32 = 0U;
+
+  if (!bootloader_is_staging_image_ready(&image_size, &image_crc32))
+  {
+    return 0U;
+  }
+
+  if (!bootloader_erase_flash_region(BOOT_APPLICATION_BASE, BOOT_APPLICATION_SIZE))
+  {
+    return 0U;
+  }
+
+  if (!bootloader_program_flash_region(BOOT_APPLICATION_BASE,
+                                       BOOT_STAGING_BASE,
+                                       image_size))
+  {
+    return 0U;
+  }
+
+  if ((image_crc32 != 0U) &&
+      (bootloader_compute_crc32(BOOT_APPLICATION_BASE, image_size) != image_crc32))
+  {
+    return 0U;
+  }
+
+  if (!bootloader_clear_metadata())
+  {
+    return 0U;
+  }
+
+  return 1U;
+}
+
+static void bootloader_jump_to_application(uint32_t app_base)
+{
+  typedef void (*pFunction)(void);
+
+  uint32_t app_stack = bootloader_read_word(app_base);
+  uint32_t app_reset = bootloader_read_word(app_base + 4U);
+  pFunction app_entry = (pFunction)app_reset;
+
+  __disable_irq();
+
+  HAL_SuspendTick();
+  HAL_RCC_DeInit();
+  HAL_DeInit();
+
+  SysTick->CTRL = 0U;
+  SysTick->LOAD = 0U;
+  SysTick->VAL = 0U;
+
+  SCB->VTOR = app_base;
+  __DSB();
+  __ISB();
+
+  __set_MSP(app_stack);
+  __DSB();
+  __ISB();
+
+  app_entry();
+
+  bootloader_system_reset();
+}
+
+static void bootloader_run(void)
+{
+  uint8_t staging_ready = bootloader_is_staging_image_ready(NULL, NULL);
+
+  HAL_FLASH_Unlock();
+
+  if (staging_ready)
+  {
+    if (!bootloader_copy_staging_image())
+    {
+      HAL_FLASH_Lock();
+      bootloader_rollback_version();
+    }
+  }
+
+  HAL_FLASH_Lock();
+
+  if (!bootloader_is_application_image_valid(BOOT_APPLICATION_BASE))
+  {
+    if (staging_ready)
+    {
+      bootloader_rollback_version();
+    }
+  }
+
+  bootloader_jump_to_application(BOOT_APPLICATION_BASE);
+}
+
+static void bootloader_system_reset(void)
+{
+  __DSB();
+  SCB->AIRCR = (0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+               SCB_AIRCR_SYSRESETREQ_Msk;
+  while (1)
+  {
+    __NOP();
+  }
+}
+
+static void bootloader_rollback_version(void)
+{
+  if (bootloader_is_application_image_valid(BOOT_APPLICATION_BASE))
+  {
+    bootloader_jump_to_application(BOOT_APPLICATION_BASE);
+  }
+
+  __disable_irq();
+  bootloader_system_reset();
+}
+
+int main(void)
+{
+  HAL_Init();
+  bootloader_run();
+  bootloader_system_reset();
+}
+
+

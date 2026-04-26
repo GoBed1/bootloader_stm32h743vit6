@@ -1,0 +1,15 @@
+../Core/Src/main.c:51:17:bootloader_read_word	1
+../Core/Src/main.c:56:17:bootloader_compute_crc32	3
+../Core/Src/main.c:75:17:bootloader_get_flash_bank	2
+../Core/Src/main.c:80:17:bootloader_get_flash_sector	1
+../Core/Src/main.c:85:16:bootloader_is_application_image_valid	7
+../Core/Src/main.c:113:16:bootloader_is_staging_image_ready	10
+../Core/Src/main.c:154:16:bootloader_erase_flash_region	3
+../Core/Src/main.c:183:16:bootloader_program_flash_region	5
+../Core/Src/main.c:224:16:bootloader_clear_metadata	1
+../Core/Src/main.c:229:16:bootloader_copy_staging_image	7
+../Core/Src/main.c:265:13:bootloader_jump_to_application	1
+../Core/Src/main.c:296:13:bootloader_run	5
+../Core/Src/main.c:324:13:bootloader_system_reset	1
+../Core/Src/main.c:335:13:bootloader_rollback_version	2
+../Core/Src/main.c:346:5:main	1
