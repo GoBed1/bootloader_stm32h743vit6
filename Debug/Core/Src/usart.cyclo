@@ -1,0 +1,4 @@
+../Core/Src/usart.c:24:6:Error_Handler	1
+../Core/Src/usart.c:42:6:MX_USART1_UART_Init	5
+../Core/Src/usart.c:85:6:HAL_UART_MspInit	5
+../Core/Src/usart.c:166:6:HAL_UART_MspDeInit	2

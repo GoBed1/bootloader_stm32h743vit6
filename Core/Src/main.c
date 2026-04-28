@@ -3,7 +3,20 @@
 #include <string.h>
 #include "core_cm7.h"
 #include "stm32h7xx_hal_flash_ex.h"
+#include <stdio.h>
+#include <stdarg.h>
+#include "usart.h"
+// extern UART_HandleTypeDef huart1; // 确保你的Bootloader工程里初始化了huart1
 
+/* 专供 Bootloader 使用的极简打印函数，不依赖外部 retarget */
+void Boot_Log(char *format, ...) {
+    char str[128];
+    va_list args;
+    va_start(args, format);
+    vsprintf(str, format, args);
+    va_end(args);
+    HAL_UART_Transmit(&huart1, (uint8_t *)str, strlen(str), 100);
+}
 #ifndef FLASH_BANK_1
 #define FLASH_BANK_1 0x01U
 #endif
@@ -264,6 +277,7 @@ static uint8_t bootloader_copy_staging_image(void)
 
 static void bootloader_jump_to_application(uint32_t app_base)
 {
+  Boot_Log("[BOOT] Jumping to Application at 0x%08X...\r\n", app_base);
   typedef void (*pFunction)(void);
 
   uint32_t app_stack = bootloader_read_word(app_base);
@@ -295,27 +309,39 @@ static void bootloader_jump_to_application(uint32_t app_base)
 
 static void bootloader_run(void)
 {
+ Boot_Log("\r\n================================\r\n");
+  Boot_Log("[BOOT] Bootloader Started!\r\n");
+  
   uint8_t staging_ready = bootloader_is_staging_image_ready(NULL, NULL);
 
   HAL_FLASH_Unlock();
-
   if (staging_ready)
   {
+    Boot_Log("[BOOT] New firmware detected! Copying...\r\n");
     if (!bootloader_copy_staging_image())
     {
+      Boot_Log("[BOOT] Copy failed! Rolling back...\r\n");
       HAL_FLASH_Lock();
       bootloader_rollback_version();
     }
+    Boot_Log("[BOOT] Copy successful!\r\n");
   }
-
+  else
+  {
+    Boot_Log("[BOOT] No new firmware in staging area.\r\n");
+  }
   HAL_FLASH_Lock();
 
   if (!bootloader_is_application_image_valid(BOOT_APPLICATION_BASE))
   {
-    if (staging_ready)
-    {
+    Boot_Log("[BOOT] ERROR: App at 0x%08X is INVALID! (Missing SCB->VTOR or wrong .ld?)\r\n", BOOT_APPLICATION_BASE);
+    if (staging_ready) {
       bootloader_rollback_version();
     }
+  }
+  else
+  {
+    Boot_Log("[BOOT] App image is valid. Ready to jump.\r\n");
   }
 
   bootloader_jump_to_application(BOOT_APPLICATION_BASE);
@@ -346,6 +372,7 @@ static void bootloader_rollback_version(void)
 int main(void)
 {
   HAL_Init();
+  MX_USART1_UART_Init();
   bootloader_run();
   bootloader_system_reset();
 }

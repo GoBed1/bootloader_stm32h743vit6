@@ -84,8 +84,8 @@ all: main-build
 main-build: bootloader_stm32h743vit6.elf secondary-outputs
 
 # Tool invocations
-bootloader_stm32h743vit6.elf bootloader_stm32h743vit6.map: $(OBJS) $(USER_OBJS) /home/river/ota/bootloader_stm32h743vit6/STM32H743VITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-g++ -o "bootloader_stm32h743vit6.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"/home/river/ota/bootloader_stm32h743vit6/STM32H743VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="bootloader_stm32h743vit6.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -lstdc++ -lsupc++ -Wl,--end-group
+bootloader_stm32h743vit6.elf bootloader_stm32h743vit6.map: $(OBJS) $(USER_OBJS) D:\STM32\P7_uart_ota\bootloader_stm32h743vit6\STM32H743VITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-g++ -o "bootloader_stm32h743vit6.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"D:\STM32\P7_uart_ota\bootloader_stm32h743vit6\STM32H743VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="bootloader_stm32h743vit6.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -lstdc++ -lsupc++ -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
