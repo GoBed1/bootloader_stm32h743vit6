@@ -1,0 +1,5 @@
+.settings/
+.vscode/
+Debug/
+Release/
+bootloader_stm32h743vit6 Debug.launch
