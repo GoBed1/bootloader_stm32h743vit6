@@ -7,13 +7,17 @@
 #include <stdarg.h>
 #include "usart.h"
 // extern UART_HandleTypeDef huart1; // 确保你的Bootloader工程里初始化了huart1
-
-/* 专供 Bootloader 使用的极简打印函数，不依赖外部 retarget */
+uint8_t Boot_Uart_Receive(uint8_t *pData, uint16_t Size, uint32_t timeout_ms) {
+    if (HAL_UART_Receive(&huart1, pData, Size, timeout_ms) == HAL_OK) {
+        return 1;
+    }
+    return 0;
+}
 void Boot_Log(char *format, ...) {
-    char str[128];
+   char str[128];
     va_list args;
     va_start(args, format);
-    vsprintf(str, format, args);
+    vsnprintf(str, sizeof(str), format, args);
     va_end(args);
     HAL_UART_Transmit(&huart1, (uint8_t *)str, strlen(str), 100);
 }
